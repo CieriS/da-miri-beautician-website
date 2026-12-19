@@ -1,9 +1,13 @@
 # Da Miri — Sito vetrina di Miriana Rossetti
 
-Sito one-page per **Da Miri**, l'home studio di onicotecnica di **Miriana Rossetti**.
-Lo stile è sofisticato e minimale, con animazioni ispirate al mestiere: pennellate di
-smalto, riflessi da top coat, illustrazioni a linea sottile e glitter. Ogni sezione porta
-alla **prenotazione su WhatsApp** con un messaggio già compilato.
+Sito one-page per **Da Miri**, lo studio privato di **massaggi e cerette** di **Miriana Rossetti**.
+Mobile first, prezzi sempre visibili, **nessuna posizione pubblicata** (l'indirizzo arriva su
+WhatsApp alla conferma). Ogni sezione porta alla **prenotazione su WhatsApp** con un messaggio
+già compilato per il trattamento scelto.
+
+Sezioni, nell'ordine: Hero → Studio (`#studio`) → Massaggi (`#massaggi`) → Cerette (`#cerette`) →
+Come funziona + FAQ (`#come-funziona`) → Recensioni (`#recensioni`) → Contatti (`#contatti`),
+più la barra "Prenota su WhatsApp" fissa su mobile.
 
 | | |
 |---|---|
@@ -93,12 +97,17 @@ autorizzate in `next.config.ts` → `allowedDevOrigins`; per altri indirizzi agg
 | `build` | Build di produzione: type-check, **validazione dei JSON** e generazione statica |
 | `start` | Serve la build di produzione |
 | `lint` | ESLint (`core-web-vitals` + TypeScript) |
+| `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD |
+| `e2e` | Test Playwright su telefono a 375px (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107 |
 
 Per verificare tutto prima di un deploy:
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run build
+bun run lint && bun run build && bun test && bun run e2e
 ```
+
+I test unitari controllano anche i casi limite dei dati (prezzo doppio o mancante, massaggio senza
+durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano zona, città, via o mappa.
 
 ---
 
@@ -107,22 +116,22 @@ npx tsc --noEmit && npm run lint && npm run build
 ```
 .
 ├── data/                        # ◆ DATI DA ESPORRE: solo JSON, nessuna logica
-│   ├── site.json                #   Brand, SEO, WhatsApp e messaggi, zona, orari, P.IVA
+│   ├── site.json                #   Brand, SEO, WhatsApp e messaggi, orari, P.IVA (nessuna posizione)
 │   ├── navigation.json          #   Voci di menu, etichette dell'header e accessibilità
 │   ├── hero.json                #   Titolo, sottotitolo, CTA, dati rapidi
 │   ├── benefits.json            #   "Perché uno studio privato?" e vantaggi
-│   ├── services.json            #   Trattamenti, durate, prezzi, etichette delle card
-│   ├── gallery.json             #   Lavori della galleria
+│   ├── services.json            #   Listino: massaggi (durate e prezzi) e cerette (donna, uomo, pacchetti)
+│   ├── steps.json               #   "Come funziona" (3 passi) e domande frequenti
 │   ├── testimonials.json        #   Recensioni
-│   ├── contact.json             #   CTA finale, schede info, mappa, footer
+│   ├── contact.json             #   CTA finale, orari, card "Dove", footer
 │   └── images.json              #   Registro di tutte le immagini (src, alt, ritaglio)
 ├── lib/                         # ◆ LOGICA
 │   ├── types.ts                 #   Schema dei JSON (input) e dei contenuti risolti (output)
 │   ├── content.ts               #   Loader: valida i JSON, risolve riferimenti, genera link e prezzi
-│   ├── format.ts                #   formatPrice() e interpolate() per i segnaposto {chiave}
+│   ├── format.ts                #   formatPrice(), resolvePrice(), priceText(), interpolate()
 │   ├── icons.ts                 #   Registro delle icone utilizzabili dai JSON
 │   ├── whatsapp.ts              #   createWhatsAppLink()
-│   ├── schema.ts                #   JSON-LD schema.org/NailSalon
+│   ├── schema.ts                #   JSON-LD schema.org/BeautySalon (solo il paese, niente indirizzo)
 │   ├── motion.ts                #   Spring, curve e varianti di Framer Motion
 │   └── utils.ts                 #   cn()
 ├── components/                  # ◆ PRESENTAZIONE: ricevono contenuti già pronti come props
@@ -131,14 +140,19 @@ npx tsc --noEmit && npm run lint && npm run build
 │   ├── providers/
 │   │   └── providers.tsx        #   ThemeProvider + MotionConfig
 │   ├── sections/
-│   │   ├── header.tsx           #   Navigazione, tema, CTA con glitter, menu mobile
+│   │   ├── header.tsx           #   Navigazione, tema, CTA, menu mobile
 │   │   ├── hero.tsx
 │   │   ├── benefits.tsx
-│   │   ├── services.tsx
-│   │   ├── service-card.tsx     #   Card con rivelazione in hover e riflesso top coat
-│   │   ├── gallery.tsx
+│   │   ├── services.tsx         #   Massaggi: fisarmonica su mobile, card da tablet
+│   │   ├── service-card.tsx     #   Card massaggio con durate e prezzi (VariantPrices)
+│   │   ├── waxing.tsx           #   Cerette: listino + un'unica CTA
+│   │   ├── price-list.tsx       #   PriceList: una <table> per gruppo (donna, uomo, pacchetti)
+│   │   ├── how-it-works.tsx     #   "Come funziona": Steps + Faq
+│   │   ├── steps.tsx            #   Passi in <ol>
+│   │   ├── faq.tsx              #   Domande frequenti con <details> nativi
+│   │   ├── booking-button.tsx   #   CTA WhatsApp con attributo data-service (analytics)
 │   │   ├── testimonials.tsx
-│   │   ├── contact.tsx          #   Footer: CTA, mappa mockup, orari, indirizzo
+│   │   ├── contact.tsx          #   Footer: CTA, orari, card "Dove" (niente indirizzo né mappa)
 │   │   └── mobile-booking-bar.tsx # Barra "Prenota su WhatsApp" fissa su mobile
 │   └── ui/
 │       ├── accent.tsx           #   Parola in evidenza con pennellata di smalto
@@ -197,9 +211,10 @@ I JSON non contengono logica, ma possono usare:
 2. **Validazione a runtime** (sempre durante la build statica). Immagini inesistenti, icone non registrate, segnaposto sconosciuti e valutazioni fuori scala (1–5) generano errori espliciti con prefisso `[data]`.
 3. **Risoluzione** delle chiavi immagine e dei nomi icona.
 4. **Variabili d'ambiente**, che sovrascrivono numero WhatsApp e URL.
-5. **Dati derivati**: link WhatsApp per ogni servizio e lavoro, prezzi formattati (`30 €`), testi con segnaposto sostituiti.
+5. **Dati derivati**: link WhatsApp per ogni trattamento (con il `data-service` per l'analytics), prezzi validati e formattati (`30 €`, `da 30 €`), elenco delle offerte per il JSON-LD, testi con segnaposto sostituiti.
 
-L'output sono oggetti tipizzati (`HeroContent`, `ServicesContent`…) definiti in `lib/types.ts`.
+L'output sono oggetti tipizzati (`HeroContent`, `MassagesContent`, `WaxingContent`…) definiti in `lib/types.ts`.
+Tutto passa da `buildContent(dati, ambiente)`, una funzione pura: i test la chiamano con dati modificati.
 
 > **Passare a un CMS** (Sanity, Contentful, Strapi…) significa riscrivere solo
 > `lib/content.ts` mantenendo gli stessi tipi di output: i componenti restano invariati.
@@ -369,7 +384,6 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 | `hero` | Hero, arco a tutta altezza | 4:5 su mobile, verticale su desktop | ≥ 1600 × 2200 px |
 | `portrait` | Miniatura accanto al nome | 1:1 | **Ritratto di Miriana**, ≥ 400 px |
 | `studio` | Sezione vantaggi | 4:3 su mobile, 1:1 su desktop | ≥ 1400 × 1400 px |
-| `gallery-*` | Galleria | **3:4** | ≥ 1200 × 1600 px |
 
 ### 6.2 Passare a immagini locali
 
@@ -379,21 +393,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 
 `next/image` genera da solo le versioni responsive (WebP/AVIF).
 
-### 6.3 Aggiungere un lavoro alla galleria
-
-1. `data/images.json`:
-   ```json
-   "gallery-french-micro": { "src": "/images/lavori/french-micro.jpg", "alt": "French sottilissima su unghie corte squadrate" }
-   ```
-2. `data/gallery.json` → `items`:
-   ```json
-   { "id": "french-micro", "title": "Micro French", "technique": "Semipermanente", "image": "gallery-french-micro" }
-   ```
-
-Con un **multiplo di 3** elementi la griglia desktop resta bilanciata. Se la chiave
-immagine è sbagliata, la build si ferma con `[data] Immagine "…" non trovata`.
-
-### 6.4 Immagini da un altro dominio
+### 6.3 Immagini da un altro dominio
 
 ```ts
 // next.config.ts
@@ -434,16 +434,38 @@ Sono in `data/site.json` → `whatsapp.messages`:
 
 | Chiave | Usato da | Segnaposto |
 |---|---|---|
-| `default` | "Prenota ora" (header), "Prenota su WhatsApp" e "Scrivi su WhatsApp" (footer) | — |
-| `service` | Ogni card trattamento | `{service}` |
-| `look` | "Voglio questo look" in galleria | `{look}` |
-| `advice` | "Chiedi un consiglio" (servizi) | — |
+| Chiave | Usato da | Segnaposto |
+|---|---|---|
+| `default` | "Prenota" (header), barra mobile, "Prenota su WhatsApp" e "Scrivi su WhatsApp" (footer) | — |
+| `service` | Ogni massaggio e la CTA delle cerette (`waxing.bookingService`, es. "una ceretta") | `{service}` |
+| `advice` | "Chiedi un consiglio" (massaggi) | — |
 
 I link vengono generati in `lib/content.ts` tramite `createWhatsAppLink()` (`lib/whatsapp.ts`).
 
 ### 7.3 Verifica
 
-Clicca "Prenota ora" da smartphone: deve aprirsi la chat col numero corretto e il messaggio già scritto.
+Clicca "Prenota" da smartphone: deve aprirsi la chat col numero corretto e il messaggio già scritto.
+
+### 7.4 Quale trattamento viene richiesto (analytics)
+
+Ogni CTA WhatsApp sta dentro un elemento con `data-service`: l'`id` del massaggio
+(es. `massaggio-rilassante`), `ceretta`, `consiglio` o `generale`. È il punto unico da cui
+l'evento analytics legge il trattamento: chi aggiunge un bottone WhatsApp usa
+`components/sections/booking-button.tsx`, e un test e2e verifica che nessun link ne resti fuori.
+
+### 7.5 Per Miriana: l'indirizzo in automatico con WhatsApp Business
+
+Il sito non mostra l'indirizzo: il messaggio della cliente arriva già scritto, e l'indirizzo lo
+mandi tu quando confermi. Per non riscriverlo ogni volta, sul telefono con **WhatsApp Business**:
+
+1. **Impostazioni → Strumenti per l'attività → Risposte rapide → Aggiungi** (icona `+`).
+2. Messaggio, per esempio: *"Perfetto, ti aspetto! Lo studio è in [via e numero], citofono [nome]. Arriva 5 minuti prima 😊"*.
+3. Scorciatoia: `/indirizzo`.
+4. Quando confermi un appuntamento, scrivi `/` nella chat e scegli la risposta.
+
+Facoltativo: **Strumenti per l'attività → Messaggio di benvenuto** per rispondere subito a chi scrive
+la prima volta (es. *"Ciao! Ti rispondo appena finisco con la persona in studio"*). Non metterci
+l'indirizzo: arriverebbe a chiunque scriva, anche senza appuntamento.
 
 ---
 
@@ -453,44 +475,67 @@ Clicca "Prenota ora" da smartphone: deve aprirsi la chat col numero corretto e i
 
 | Cosa | File |
 |---|---|
-| Nome, SEO, zona, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
-| Menu, "Prenota ora", etichette accessibili | `data/navigation.json` |
+| Nome, SEO, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
+| Menu, "Prenota", etichette accessibili | `data/navigation.json` |
 | Titolo, sottotitolo, CTA e dati rapidi della hero | `data/hero.json` |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |
-| Trattamenti, durate, prezzi, nota prezzi | `data/services.json` |
-| Galleria | `data/gallery.json` + `data/images.json` |
+| **Listino**: massaggi (durate, prezzi) e cerette (donna, uomo, pacchetti) | `data/services.json` |
+| Come funziona e domande frequenti | `data/steps.json` |
 | Recensioni | `data/testimonials.json` |
-| CTA finale, schede info, mappa, footer | `data/contact.json` |
+| CTA finale, orari, card "Dove", footer | `data/contact.json` |
 
-### 8.2 Regole per i campi
+### 8.2 Cambiare il listino
 
-- **Titoli**: `{ "text": "…", "accent": "…" }`. `accent` è opzionale e riceve corsivo e pennellata.
-- **Servizi**: `priceFrom` è un **numero** (`30`, non `"30 €"`) e viene formattato in automatico. `priceNote` è opzionale (`"/ unghia"`). Tieni `details` a **massimo 3 voci brevi** (~30 caratteri).
+I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Miriana.
+
+- **Prezzi fissi per scelta**: ogni voce ha `"price": 25` (numero, non `"25 €"`). Usa `"priceFrom": 30`
+  solo se il prezzo varia davvero: il sito mostra "da 30 €". Mai entrambi, mai nessuno: la build si ferma.
+- **Massaggi** (`massages.items`): `variants` è l'elenco delle durate, almeno una:
+  ```json
+  "variants": [{ "duration": "50 minuti", "price": 45 }, { "duration": "80 minuti", "price": 65 }]
+  ```
+  La prima durata è quella mostrata nel riepilogo su mobile. `details`: massimo 3 voci brevi.
+- **Cerette** (`waxing.groups`): un gruppo per tabella (`donna`, `uomo`, `pacchetti`); `"highlight": true`
+  lo mette in evidenza. Ogni voce: `{ "id": "gamba-intera", "name": "Gamba intera", "price": 25 }`,
+  `note` facoltativa (es. "secondo la densità del pelo"). Gli `id` devono essere unici; un gruppo vuoto
+  non viene mostrato.
+- Per aggiungere un massaggio basta una voce in `massages.items`: card, link WhatsApp precompilato,
+  `data-service` e dati strutturati si generano da soli.
+
+### 8.3 Altre regole per i campi
+
+- **Titoli**: `{ "text": "…", "accent": "…" }`. `accent` è opzionale e va in corsivo.
 - **Icone dei vantaggi**: `"icon"` accetta `droplets`, `gem`, `hand`, `heart`, `leaf`, `shield-check`, `sparkles`, `star`. Per aggiungerne altre, registrale in `lib/icons.ts` (catalogo su [lucide.dev/icons](https://lucide.dev/icons)).
-- **Recensioni**: `rating` è un intero da 1 a 5.
+- **FAQ**: in `steps.json` → `faq.items`, `{ "id", "question", "answer" }`; lista vuota = FAQ nascoste.
 - **Instagram**: in `site.json` `"instagramUrl": "https://instagram.com/…"` mostra il link nel footer; `null` lo nasconde.
-- **Link di navigazione**: `href` deve corrispondere all'`id` di una sezione (`#studio`, `#servizi`, `#lavori`, `#recensioni`, `#contatti`).
+- **Link di navigazione**: `href` deve corrispondere all'`id` di una sezione (`#studio`, `#massaggi`, `#cerette`, `#come-funziona`, `#recensioni`, `#contatti`).
+- **Posizione**: non esiste nessun campo per zona, città o indirizzo, di proposito. Non aggiungerli ai testi.
+  Il JSON-LD pubblica solo il paese (`countryCode`).
 
-### 8.3 Segnaposto disponibili
+### 8.4 Segnaposto disponibili
 
 | Segnaposto | Valore | Utilizzabile in |
 |---|---|---|
-| `{brand}` | `site.brand` | `navigation.labels.home`, `hero.portrait.caption`, `benefits.imageCaption.label`, `contact.address.headline`, `contact.map.*`, `contact.footer.copyright` |
+| `{brand}` | `site.brand` | `navigation.labels.home`, `hero.portrait.caption`, `benefits.imageCaption.label`, `contact.footer.copyright` |
 | `{owner}` | `site.owner` | come sopra |
-| `{area}` / `{city}` | `site.location` | come sopra |
 | `{vatNumber}` | `site.vatNumber` | come sopra |
 | `{year}` | anno corrente (alla build) | come sopra |
-| `{service}` | nome del trattamento | `site.whatsapp.messages.service` |
-| `{look}` | titolo del lavoro | `site.whatsapp.messages.look`, `gallery.lookAriaLabel` |
+| `{service}` | nome del trattamento | `site.whatsapp.messages.service`, `services.labels.bookService` |
 | `{rating}` | valutazione | `testimonials.ratingLabel` |
 
-Un segnaposto scritto male (es. `{brnad}`) blocca la build con l'elenco di quelli validi.
+Un segnaposto scritto male (es. `{brnad}`) o rimosso (`{area}`, `{city}`) blocca la build con l'elenco di quelli validi.
 
-### 8.4 Recensioni
+### 8.5 Recensioni
 
-Quelle incluse sono **segnaposto**. Sostituiscile con recensioni **reali**, con il consenso
-delle clienti. Pubblicare recensioni inventate è una pratica commerciale scorretta
-(Codice del Consumo).
+Decisione del 2026-12-19: le recensioni sono **tenute** ma sono **inventate** (6, miste donne/uomini,
+legate ai trattamenti attuali). Vanno sostituite con recensioni **reali**, con il consenso delle
+persone, appena arrivano. Rischio noto: in UE pubblicare recensioni false come vere è una pratica
+commerciale scorretta (direttiva Omnibus, Codice del Consumo). Svuotando `items` la sezione sparisce.
+
+### 8.6 Da confermare con Miriana
+
+Listino e prezzi, politica di disdetta (oggi "24 ore prima"), metodi di pagamento (oggi "contanti o
+carta"), orari, P.IVA. Tutti in `data/`.
 
 ---
 
@@ -517,14 +562,15 @@ npm run start
 
 - [ ] `NEXT_PUBLIC_WHATSAPP_NUMBER` impostato e link testato da smartphone
 - [ ] `NEXT_PUBLIC_SITE_URL` con il dominio definitivo
-- [ ] Zona, città, orari e **P.IVA** reali in `data/site.json`
+- [ ] Orari e **P.IVA** reali in `data/site.json`
+- [ ] Risposta rapida con l'indirizzo configurata su WhatsApp Business (§7.5)
 - [ ] Foto reali in `data/images.json`, con il **ritratto di Miriana** in `portrait`
 - [ ] Recensioni **reali** in `data/testimonials.json`
-- [ ] Prezzi e durate verificati in `data/services.json`
-- [ ] Testi dei vantaggi conformi alle procedure effettive (autoclave, monouso…)
+- [ ] Prezzi e durate verificati in `data/services.json`, FAQ (disdetta, pagamento) in `data/steps.json`
+- [ ] Testi dei vantaggi conformi alle procedure effettive (cera monouso, bassa temperatura…)
 - [ ] Privacy policy (e cookie policy, se aggiungi analytics) con link nel footer
 - [ ] Favicon (`app/icon.png`) e immagine social (`app/opengraph-image.jpg`, 1200 × 630)
-- [ ] `npm run build` senza errori
+- [ ] `bun run lint && bun run build && bun test && bun run e2e` senza errori
 
 ---
 
