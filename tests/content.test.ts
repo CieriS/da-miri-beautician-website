@@ -107,6 +107,8 @@ describe("casi limite dei dati", () => {
   test("gruppo di ceretta vuoto: nascosto", () => {
     const raw = clone();
     raw.listino.cerette[2].items = [];
+    // "Scegli in 3 tocchi" rimanda ai pacchetti: lo si punta a voci ancora presenti.
+    for (const choice of raw.scelta.options[3].followUp!.choices) choice.result = "ascelle";
     expect(build(raw).waxing.groups).toHaveLength(2);
   });
 
@@ -135,5 +137,16 @@ describe("casi limite dei dati", () => {
   test("numero WhatsApp di ambiente vuoto: si usa quello di site.json", () => {
     const content = buildContent(rawContent, { year: 2026, whatsappNumber: "" });
     expect(content.site.whatsapp.number).toBe(rawContent.site.whatsapp.number);
+  });
+});
+
+describe("immagini", () => {
+  test("nessuna foto o alt del vecchio mestiere", () => {
+    const images = JSON.stringify(rawContent.images);
+    expect(images.match(/unghi|manicure|smalto|nail|gel\b|onicotecnica/i)).toBeNull();
+  });
+
+  test("ogni immagine ha un alt descrittivo", () => {
+    for (const image of Object.values(rawContent.images)) expect(image.alt.length).toBeGreaterThan(20);
   });
 });

@@ -12,17 +12,22 @@
 
 import benefitsJson from "@/data/benefits.json";
 import contactJson from "@/data/contact.json";
+import disponibilitaJson from "@/data/disponibilita.json";
 import heroJson from "@/data/hero.json";
 import imagesJson from "@/data/images.json";
 import listinoJson from "@/data/listino.json";
 import navigationJson from "@/data/navigation.json";
+import sceltaJson from "@/data/scelta.json";
 import servicesJson from "@/data/services.json";
 import siteJson from "@/data/site.json";
 import stepsJson from "@/data/steps.json";
 import testimonialsJson from "@/data/testimonials.json";
+import { resolveAvailability, todayInRome } from "@/lib/disponibilita";
 import { interpolate, resolvePrice } from "@/lib/format";
 import { resolveIcon } from "@/lib/icons";
+import { resolveChooser } from "@/lib/scelta";
 import type {
+  AvailabilityData,
   BenefitsContent,
   BenefitsData,
   BookingLink,
@@ -38,6 +43,7 @@ import type {
   NavigationContent,
   NavigationData,
   Offer,
+  SceltaData,
   ServicesData,
   SiteData,
   StepsContent,
@@ -59,12 +65,16 @@ export interface RawContent {
   testimonials: TestimonialsData;
   contact: ContactData;
   images: ImagesData;
+  scelta: SceltaData;
+  disponibilita: AvailabilityData;
 }
 
 export interface ContentEnv {
   siteUrl?: string;
   whatsappNumber?: string;
   year: number;
+  /** Oggi in AAAA-MM-GG (fuso dello studio); di default la data del build. */
+  today?: string;
 }
 
 /* Le annotazioni di tipo fanno fallire `tsc` e `next build` se un JSON non rispetta lo schema. */
@@ -79,6 +89,8 @@ export const rawContent: RawContent = {
   testimonials: testimonialsJson,
   contact: contactJson,
   images: imagesJson,
+  scelta: sceltaJson,
+  disponibilita: disponibilitaJson,
 };
 
 /** Valori di `data-service` per i link che non riguardano un trattamento preciso. */
@@ -261,12 +273,37 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
     },
   };
 
-  return { site, navigation, hero, benefits, massages, waxing, offers, steps, testimonials, contact };
+  const chooser = resolveChooser(raw.scelta, {
+    massages,
+    waxing,
+    bookService: (label, serviceName, service) => booking(label, serviceMessage(serviceName), service),
+    waxingService: BOOKING_SERVICE.waxing,
+  });
+
+  /** `null` se nascosta o scaduta: la pagina non mostra nulla. */
+  const availability = resolveAvailability(raw.disponibilita, env.today ?? todayInRome());
+
+  return { site, navigation, hero, benefits, massages, waxing, offers, steps, testimonials, contact, chooser, availability };
 }
 
-export const { site, navigation, hero, benefits, massages, waxing, offers, steps, testimonials, contact } =
+export const {
+  site,
+  navigation,
+  hero,
+  benefits,
+  massages,
+  waxing,
+  offers,
+  steps,
+  testimonials,
+  contact,
+  chooser,
+  availability,
+} =
   buildContent(rawContent, {
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
     whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
     year: new Date().getFullYear(),
+    // Solo per i test e2e della riga scaduta: simula un altro giorno di build.
+    today: process.env.DISPONIBILITA_OGGI || undefined,
   });

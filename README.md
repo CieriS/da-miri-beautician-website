@@ -101,7 +101,7 @@ autorizzate in `next.config.ts` → `allowedDevOrigins`; per altri indirizzi agg
 | `start` | Serve la build di produzione |
 | `lint` | ESLint (`core-web-vitals` + TypeScript) |
 | `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD, SEO |
-| `e2e` | Test Playwright su telefono a 375px (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107 |
+| `e2e` | Test Playwright su telefono a 375px (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107, più un `next dev` sulla 3117 (`EXPIRED_PORT`) con `DISPONIBILITA_OGGI=2099-01-01` per provare la riga di disponibilità scaduta. Spegni prima `bun run dev` nella stessa cartella: Next ammette un solo `next dev` per progetto |
 
 Per verificare tutto prima di un deploy:
 
@@ -122,6 +122,8 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   ├── site.json                #   Brand, SEO, WhatsApp e messaggi, orari, P.IVA (nessuna posizione)
 │   ├── navigation.json          #   Voci di menu, etichette dell'header e accessibilità
 │   ├── hero.json                #   Titolo, sottotitolo, CTA, dati rapidi
+│   ├── disponibilita.json       #   Riga "posti liberi questa settimana" (attiva, scadenza)
+│   ├── scelta.json              #   "Scegli in 3 tocchi": domande, scelte, rimandi al listino
 │   ├── benefits.json            #   "Perché uno studio privato?" e vantaggi
 │   ├── listino.json             #   ◆ LISTINO: massaggi (durate, prezzi) e cerette donna/uomo/pacchetti
 │   ├── services.json            #   Testi ed etichette delle sezioni Massaggi e Cerette
@@ -133,6 +135,8 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   ├── types.ts                 #   Schema dei JSON (input) e dei contenuti risolti (output)
 │   ├── content.ts               #   Loader: valida i JSON, risolve riferimenti, genera link e prezzi
 │   ├── format.ts                #   formatPrice(), resolvePrice(), priceText(), interpolate()
+│   ├── scelta.ts                #   "Scegli in 3 tocchi": rimandi al listino e percorso (reducer puro)
+│   ├── disponibilita.ts         #   Riga di disponibilità: visibile o no alla data del build
 │   ├── icons.ts                 #   Registro delle icone utilizzabili dai JSON
 │   ├── whatsapp.ts              #   createWhatsAppLink()
 │   ├── schema.ts                #   JSON-LD schema.org/BeautySalon (solo il paese, niente indirizzo)
@@ -146,6 +150,9 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   ├── sections/
 │   │   ├── header.tsx           #   Navigazione, tema, CTA, menu mobile
 │   │   ├── hero.tsx
+│   │   ├── choose-treatment.tsx #   Sotto la hero: "Scegli in 3 tocchi"
+│   │   ├── chooser.tsx          #   Percorso a pulsanti (aria-pressed, risultato aria-live)
+│   │   ├── availability-note.tsx #  Riga della disponibilità (nulla se spenta o scaduta)
 │   │   ├── benefits.tsx
 │   │   ├── services.tsx         #   Massaggi: fisarmonica su mobile, card da tablet
 │   │   ├── service-card.tsx     #   Card massaggio con durate e prezzi, riflesso leggero
@@ -241,6 +248,7 @@ La pagina è **statica** (`○ /` in `next build`). Solo le parti interattive so
 | `sections/service-card.tsx`, `ui/button.tsx`, `ui/hover-card.tsx` | **Client** | Spring in hover e tap |
 | `ui/reveal.tsx`, `ui/carousel-track.tsx` | **Client** | IntersectionObserver e indicatori del carosello |
 | `sections/mobile-booking-bar.tsx` | **Client** | Mostra o nasconde la barra in base allo scroll |
+| `sections/chooser.tsx` | **Client** | Stato del percorso "Scegli in 3 tocchi" |
 | `ui/accent.tsx`, `ui/logo.tsx`, `illustrations/line-art.tsx` | Server | Animazioni in puro CSS |
 | `ui/theme-toggle.tsx` | **Client** | `useTheme()` |
 
@@ -295,7 +303,8 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 |---|---|---|
 | **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
 | **Header e menu** | Solo logo, tema e menu (target da 44px). Il menu è a tutto schermo, con voci grandi e CTA WhatsApp in fondo | `sections/header.tsx` |
-| **Hero** | Due CTA sulla stessa riga, immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
+| **Hero** | Due CTA sulla stessa riga, sotto la riga di disponibilità (se attiva), immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
+| **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
@@ -381,7 +390,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 {
   "hero": {
     "src": "/images/hero.jpg",
-    "alt": "Mani di una cliente con ricostruzione nude a mandorla",
+    "alt": "Mani che versano olio da massaggio sulla schiena di una persona sdraiata sul lettino",
     "position": "50% 35%"
   }
 }
@@ -390,7 +399,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 | Campo | Descrizione |
 |---|---|
 | `src` | Percorso locale (in `public/`) oppure URL remoto autorizzato |
-| `alt` | Descrizione accessibile, specifica (forma, colore, tecnica) |
+| `alt` | Descrizione accessibile in italiano di ciò che si vede davvero (persone, gesto, luce) |
 | `position` | *Opzionale.* `object-position` per spostare il ritaglio |
 
 ### 6.1 Formati consigliati
@@ -497,6 +506,8 @@ fallisce se un prezzo, una durata o un contatto compare scritto in `components/`
 | Nome, SEO, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
 | Menu, "Prenota", etichette accessibili | `data/navigation.json` |
 | Titolo, sottotitolo, CTA e dati rapidi della hero | `data/hero.json` |
+| **Disponibilità della settimana** (riga sotto le CTA della hero) | **`data/disponibilita.json`** (§8.7) |
+| "Scegli in 3 tocchi": domande, scelte e trattamento proposto | `data/scelta.json` (§8.8) |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |
 | **Listino**: voci, durate e prezzi di massaggi e cerette (donna, uomo, pacchetti) | **`data/listino.json`** |
 | Numero WhatsApp e messaggi precompilati, URL del sito, link Instagram | `data/site.json` (o le variabili d'ambiente §1) |
@@ -560,6 +571,29 @@ Listino e prezzi, orari, P.IVA. Tutti in `data/`. Disdetta: "avvisami almeno 24 
 Pagamenti: per scelta **nessuna informazione** sul sito (ci si organizza su WhatsApp); un test lo verifica.
 
 ---
+
+### 8.7 Disponibilità della settimana
+
+Una riga onesta vicino alle prime CTA, in **`data/disponibilita.json`**:
+
+```json
+{ "testo": "Questa settimana: posti liberi giovedì e sabato", "attiva": true, "scadenza": "2026-12-27" }
+```
+
+- `attiva: false` la spegne; `scadenza` (AAAA-MM-GG, giorno incluso, fuso di Roma) la fa sparire dal giorno dopo.
+  Senza `scadenza` resta finché è attiva. Una data scritta male ferma la build.
+- **Si valuta al momento del build**: il sito è statico. Dopo la scadenza la riga sparisce solo con un
+  **nuovo deploy** (su Vercel: *Redeploy*, o un commit qualsiasi). Cambiare il testo richiede comunque un deploy.
+- Niente conti alla rovescia o "ultimi posti" inventati: scrivi solo ciò che è vero.
+
+### 8.8 Scegli in 3 tocchi
+
+Il percorso "Cosa ti serve?" sotto la hero sta in **`data/scelta.json`**. Ogni scelta in `options` ha
+`result` (l'`id` di un massaggio o di una ceretta di `data/listino.json`) **oppure** `followUp`, un secondo
+livello con almeno due `choices` (es. "Per lei" / "Per lui"), ognuna con il suo `result`.
+Nome, prezzo e durata arrivano dal listino: si aggiornano da soli. Un `id` che non esiste ferma la build.
+`labels.book` è il testo del bottone WhatsApp e supporta `{service}`. Il `data-service` del bottone è l'id del
+massaggio oppure `ceretta`, come nelle sezioni del listino.
 
 ## 9. Deploy
 

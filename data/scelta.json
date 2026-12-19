@@ -1,0 +1,57 @@
+{
+  "intro": {
+    "eyebrow": "Scegli in 3 tocchi",
+    "title": {
+      "text": "Il trattamento giusto,",
+      "accent": "senza pensarci troppo."
+    },
+    "description": "Dimmi come ti senti e ti propongo il trattamento adatto, con il suo prezzo. Poi mi scrivi su WhatsApp."
+  },
+  "question": "Cosa ti serve?",
+  "options": [
+    {
+      "id": "rilassarmi",
+      "label": "Rilassarmi",
+      "hint": "Staccare la testa",
+      "result": "massaggio-rilassante"
+    },
+    {
+      "id": "tensioni",
+      "label": "Sciogliere le tensioni",
+      "hint": "Schiena, collo, spalle",
+      "result": "massaggio-decontratturante"
+    },
+    {
+      "id": "gambe",
+      "label": "Gambe leggere",
+      "hint": "Dopo una giornata in piedi",
+      "result": "massaggio-drenante-gambe"
+    },
+    {
+      "id": "ceretta",
+      "label": "Ceretta",
+      "hint": "Pelle liscia, senza fretta",
+      "followUp": {
+        "question": "Per chi è?",
+        "choices": [
+          {
+            "id": "lei",
+            "label": "Per lei",
+            "result": "pacchetto-completo"
+          },
+          {
+            "id": "lui",
+            "label": "Per lui",
+            "result": "pacchetto-uomo"
+          }
+        ]
+      }
+    }
+  ],
+  "labels": {
+    "resultTitle": "Ti propongo",
+    "restart": "Ricomincia",
+    "book": "Scrivimi per {service}",
+    "whatsappHint": "si apre WhatsApp"
+  }
+}

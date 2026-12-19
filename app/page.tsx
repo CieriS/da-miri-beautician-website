@@ -1,4 +1,5 @@
 import { Benefits } from "@/components/sections/benefits";
+import { ChooseTreatment } from "@/components/sections/choose-treatment";
 import { Contact } from "@/components/sections/contact";
 import { Header } from "@/components/sections/header";
 import { Hero } from "@/components/sections/hero";
@@ -8,7 +9,9 @@ import { Services } from "@/components/sections/services";
 import { Testimonials } from "@/components/sections/testimonials";
 import { Waxing } from "@/components/sections/waxing";
 import {
+  availability,
   benefits,
+  chooser,
   contact,
   hero,
   massages,
@@ -32,7 +35,8 @@ export default function Home() {
       />
       <Header content={navigation} />
       <main>
-        <Hero content={hero} />
+        <Hero content={hero} availability={availability} />
+        <ChooseTreatment content={chooser} />
         <Benefits content={benefits} />
         <Services content={massages} />
         <Waxing content={waxing} />
