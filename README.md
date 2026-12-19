@@ -604,6 +604,18 @@ massaggio oppure `ceretta`, come nelle sezioni del listino.
 3. Deploy, poi collega il dominio da **Settings → Domains**.
 4. Attiva **Analytics → Web Analytics** nel progetto (il componente `<Analytics />` è già nel layout; senza attivazione i dati non arrivano).
 
+### Branch, versioni e ambienti
+
+| Branch | Ruolo | Su Vercel |
+|---|---|---|
+| `develop` | Linea di sviluppo: ogni lavoro arriva qui con una PR | Deploy di anteprima (URL `…-git-develop-…vercel.app`) per provare prima del rilascio |
+| `main` | Produzione: riceve solo i rilasci | Deploy di produzione su `https://damiri.vercel.app` |
+
+- Ogni issue e PR ha una **milestone** (= prossima versione) e un'etichetta `semver:major|minor|patch`.
+- **Rilascio**: PR `develop → main` che alza `version` in `package.json` (es. `1.0.0`); dopo il merge,
+  tag `vX.Y.Z` e release in bozza con note generate dai titoli delle PR (raggruppate da `.github/release.yml`).
+- Il numero di versione cambia solo nella PR di rilascio, mai nelle PR di lavoro.
+
 ### SEO tecnica e analytics
 
 | File | Cosa genera |
