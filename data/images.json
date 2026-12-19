@@ -1,15 +1,15 @@
 {
   "hero": {
-    "src": "https://images.unsplash.com/photo-1610992015732-2449b76344bc?auto=format&fit=crop&w=2000&q=80",
-    "alt": "Mani con unghie a mandorla color nude appoggiate su un tessuto morbido",
-    "position": "40% 50%"
+    "src": "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=2000&q=80",
+    "alt": "Mani che versano olio da massaggio sulla schiena di una persona sdraiata sul lettino",
+    "position": "45% 50%"
   },
   "portrait": {
-    "src": "https://images.unsplash.com/photo-1604902396830-aca29e19b067?auto=format&fit=crop&w=400&q=80",
-    "alt": "Dettaglio di unghie rosa cipria"
+    "src": "https://images.unsplash.com/photo-1620733723572-11c53f73a416?auto=format&fit=crop&w=400&q=80",
+    "alt": "Asciugamano bianco arrotolato accanto a due candele accese e a un diffusore di profumo"
   },
   "studio": {
-    "src": "https://images.unsplash.com/photo-1632345031435-8727f6897d53?auto=format&fit=crop&w=1400&q=80",
-    "alt": "Onicotecnica al lavoro durante una ricostruzione in gel"
+    "src": "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=1400&q=80",
+    "alt": "Massaggio alla schiena con olio su un lettino, in una stanza dalla luce calda"
   }
 }
