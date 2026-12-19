@@ -8,7 +8,7 @@ import type { ChooserContent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const choiceClasses =
-  "flex min-h-14 w-full flex-col items-start justify-center rounded-2xl border px-4 py-3 text-left transition-colors duration-300 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink";
+  "press flex min-h-14 w-full flex-col items-start justify-center rounded-2xl border px-4 py-3 text-left transition-colors duration-300 ease-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink";
 
 function choiceState(pressed: boolean) {
   return pressed
@@ -120,7 +120,7 @@ export function Chooser({ content }: { content: ChooserContent }) {
         <button
           type="button"
           onClick={restart}
-          className="inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 text-sm font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
+          className="press inline-flex min-h-11 items-center gap-2 self-start rounded-full px-2 text-sm font-medium text-muted underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
         >
           <RotateCcw aria-hidden className="size-4 stroke-[1.75]" />
           {content.labels.restart}

@@ -279,6 +279,12 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 | **Riflesso leggero** | Foto e card servizi | Desktop: in hover. Touch: passa da solo quando la foto compare | `.sheen-sweep` in `globals.css` |
 | **Micro-interazioni** | Bottoni, card, switch del tema, menu | Framer Motion `whileHover` / `whileTap` / `AnimatePresence` | `lib/motion.ts` → `hoverSpring` |
 
+### Feedback al tocco
+
+- **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.985), in 0.2 s. `Button` e il tema usano `whileTap` di Framer Motion. La regola è fuori dai layer per prevalere su `transition-colors`.
+- **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s, insieme all'altezza animata della fisarmonica.
+- Con "Riduci movimento" nulla si anima; test in `e2e/button-motion.e2e.ts`.
+
 ### Contenuti sempre visibili (anche senza JavaScript)
 
 Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
