@@ -121,7 +121,7 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 ├── data/                        # ◆ DATI DA ESPORRE: solo JSON, nessuna logica
 │   ├── site.json                #   Brand, SEO, WhatsApp e messaggi, orari, P.IVA (nessuna posizione)
 │   ├── navigation.json          #   Voci di menu, etichette dell'header e accessibilità
-│   ├── hero.json                #   Titolo, sottotitolo, CTA, dati rapidi
+│   ├── hero.json                #   Titolo, sottotitolo, CTA, etichette dei prezzi, dati rapidi
 │   ├── disponibilita.json       #   Riga "posti liberi questa settimana" (attiva, scadenza)
 │   ├── scelta.json              #   "Scegli in 3 tocchi": domande, scelte, rimandi al listino
 │   ├── benefits.json            #   "Perché uno studio privato?" e vantaggi
@@ -303,7 +303,7 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 |---|---|---|
 | **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
 | **Header e menu** | Solo logo, tema e menu (target da 44px). Il menu è a tutto schermo, con voci grandi e CTA WhatsApp in fondo | `sections/header.tsx` |
-| **Hero** | Due CTA sulla stessa riga, sotto la riga di disponibilità (se attiva), immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
+| **Hero** | Prima schermata (375×812) senza scorrere: foto a tutta larghezza sotto l'header (sfumatura in alto per leggere logo e menu), titolo, prezzi di partenza "Massaggi da… / Cerette da…" che portano al listino, bottone "Prenota su WhatsApp", riga di disponibilità. Ritratto, "Come funziona" e dati rapidi solo da 640px in su. Il testo non sta mai sopra la foto | `sections/hero.tsx`, `e2e/hero.e2e.ts` |
 | **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
@@ -406,7 +406,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 
 | Chiave | Dove | Formato a schermo | Sorgente consigliata |
 |---|---|---|---|
-| `hero` | Hero, arco a tutta altezza | 4:5 su mobile, verticale su desktop | ≥ 1600 × 2200 px |
+| `hero` | Hero: banda a tutta larghezza su mobile (40% dello schermo), arco verticale da tablet | soggetto al centro, va bene un ritaglio orizzontale | ≥ 1600 × 2200 px |
 | `portrait` | Miniatura accanto al nome | 1:1 | **Ritratto di Miriana**, ≥ 400 px |
 | `studio` | Sezione vantaggi | 4:3 su mobile, 1:1 su desktop | ≥ 1400 × 1400 px |
 
@@ -505,7 +505,7 @@ fallisce se un prezzo, una durata o un contatto compare scritto in `components/`
 |---|---|
 | Nome, SEO, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
 | Menu, "Prenota", etichette accessibili | `data/navigation.json` |
-| Titolo, sottotitolo, CTA e dati rapidi della hero | `data/hero.json` |
+| Titolo, sottotitolo, CTA, etichette dei prezzi di partenza e dati rapidi della hero (il prezzo "da…" si calcola da solo dal listino) | `data/hero.json` |
 | **Disponibilità della settimana** (riga sotto le CTA della hero) | **`data/disponibilita.json`** (§8.7) |
 | "Scegli in 3 tocchi": domande, scelte e trattamento proposto | `data/scelta.json` (§8.8) |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |

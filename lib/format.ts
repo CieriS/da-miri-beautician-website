@@ -49,3 +49,14 @@ export function resolvePrice(
 export function priceText(price: { isFrom: boolean; label: string }, fromShort: string): string {
   return price.isFrom ? `${fromShort} ${price.label}` : price.label;
 }
+
+/**
+ * Prezzo di partenza di una categoria ("Massaggi da 40 €"): il più basso del listino,
+ * così il gancio della hero non va mai aggiornato a mano.
+ */
+export function startingPrice(values: number[], owner: string): string {
+  if (values.length === 0) {
+    throw new Error(`[data] "${owner}": nessun prezzo nel listino per calcolare il prezzo di partenza.`);
+  }
+  return formatPrice(Math.min(...values));
+}

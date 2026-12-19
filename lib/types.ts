@@ -84,8 +84,11 @@ export interface HeroData {
   eyebrow: string;
   title: RichText;
   subtitle: string;
-  primaryCta: LinkItem;
+  /** Testo del bottone WhatsApp principale. */
+  bookingLabel: string;
   secondaryCta: LinkItem;
+  /** Etichette dei prezzi di partenza: il prezzo si calcola dal listino. */
+  priceHooks: { massages: string; waxing: string };
   facts: Fact[];
   /** Chiave in data/images.json */
   image: string;
@@ -274,7 +277,10 @@ export interface NavigationContent {
   mobileBooking: BookingLink;
 }
 
-export interface HeroContent extends Omit<HeroData, "image" | "portrait"> {
+export interface HeroContent extends Omit<HeroData, "image" | "portrait" | "bookingLabel" | "priceHooks"> {
+  booking: BookingLink;
+  /** Es. `{ label: "Massaggi", prefix: "da", price: "40 €", href: "#massaggi" }`. */
+  priceHooks: { label: string; prefix: string; price: string; href: string }[];
   image: ImageAsset;
   portrait: { image: ImageAsset; name: string; caption: string };
 }
