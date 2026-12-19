@@ -10,7 +10,7 @@ interface PriceListProps {
 
 /**
  * Listino compatto: una `<table>` per gruppo, con `<caption>` e intestazioni
- * di riga, così lo screen reader legge "Gamba intera, 25 €". I puntini di
+ * di riga, così lo screen reader legge nome e prezzo insieme. I puntini di
  * guida sono decorativi (`aria-hidden`), righe alte almeno 44px.
  */
 export function PriceList({ groups, labels }: PriceListProps) {

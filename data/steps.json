@@ -2,7 +2,10 @@
   "intro": {
     "index": "04",
     "eyebrow": "Come funziona",
-    "title": { "text": "Tre passi,", "accent": "zero pensieri." },
+    "title": {
+      "text": "Tre passi,",
+      "accent": "zero pensieri."
+    },
     "description": "Niente moduli né app da scaricare: basta un messaggio."
   },
   "steps": [
@@ -48,12 +51,7 @@
       {
         "id": "disdetta",
         "question": "Posso spostare o disdire l'appuntamento?",
-        "answer": "Certo: scrivimi almeno 24 ore prima, così posso offrire l'orario a qualcun altro."
-      },
-      {
-        "id": "pagamento",
-        "question": "Come si paga?",
-        "answer": "In studio, alla fine del trattamento, in contanti o con carta."
+        "answer": "Certo: avvisami almeno 24 ore prima, così posso offrire l'orario a qualcun altro."
       }
     ]
   }

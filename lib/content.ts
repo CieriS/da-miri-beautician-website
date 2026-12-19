@@ -14,6 +14,7 @@ import benefitsJson from "@/data/benefits.json";
 import contactJson from "@/data/contact.json";
 import heroJson from "@/data/hero.json";
 import imagesJson from "@/data/images.json";
+import listinoJson from "@/data/listino.json";
 import navigationJson from "@/data/navigation.json";
 import servicesJson from "@/data/services.json";
 import siteJson from "@/data/site.json";
@@ -31,6 +32,7 @@ import type {
   HeroData,
   ImageAsset,
   ImagesData,
+  ListinoData,
   LogoContent,
   MassagesContent,
   NavigationContent,
@@ -52,6 +54,7 @@ export interface RawContent {
   hero: HeroData;
   benefits: BenefitsData;
   services: ServicesData;
+  listino: ListinoData;
   steps: StepsData;
   testimonials: TestimonialsData;
   contact: ContactData;
@@ -71,6 +74,7 @@ export const rawContent: RawContent = {
   hero: heroJson,
   benefits: benefitsJson,
   services: servicesJson,
+  listino: listinoJson,
   steps: stepsJson,
   testimonials: testimonialsJson,
   contact: contactJson,
@@ -160,13 +164,13 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
   const { labels } = raw.services;
   const serviceMessage = (service: string) => interpolate(messages.service, { service });
 
-  assertUniqueIds(raw.services.massages.items.map((item) => item.id), "massaggi");
+  assertUniqueIds(raw.listino.massaggi.map((item) => item.id), "massaggi");
   const massages: MassagesContent = {
     intro: raw.services.massages.intro,
     labels,
     footnote: raw.services.footnote,
     advice: booking(raw.services.adviceCta, messages.advice, BOOKING_SERVICE.advice),
-    items: raw.services.massages.items.map((item) => {
+    items: raw.listino.massaggi.map((item) => {
       if (item.variants.length === 0) {
         throw new Error(`[data] "${item.name}": serve almeno una durata in "variants".`);
       }
@@ -186,13 +190,13 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
   };
 
   assertUniqueIds(
-    raw.services.waxing.groups.flatMap((group) => group.items.map((item) => item.id)),
+    raw.listino.cerette.flatMap((group) => group.items.map((item) => item.id)),
     "cerette",
   );
   const waxing: WaxingContent = {
     intro: raw.services.waxing.intro,
     labels,
-    groups: raw.services.waxing.groups
+    groups: raw.listino.cerette
       .filter((group) => group.items.length > 0)
       .map(({ items, highlight, ...group }) => ({
         ...group,

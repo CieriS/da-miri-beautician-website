@@ -120,7 +120,8 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   ├── navigation.json          #   Voci di menu, etichette dell'header e accessibilità
 │   ├── hero.json                #   Titolo, sottotitolo, CTA, dati rapidi
 │   ├── benefits.json            #   "Perché uno studio privato?" e vantaggi
-│   ├── services.json            #   Listino: massaggi (durate e prezzi) e cerette (donna, uomo, pacchetti)
+│   ├── listino.json             #   ◆ LISTINO: massaggi (durate, prezzi) e cerette donna/uomo/pacchetti
+│   ├── services.json            #   Testi ed etichette delle sezioni Massaggi e Cerette
 │   ├── steps.json               #   "Come funziona" (3 passi) e domande frequenti
 │   ├── testimonials.json        #   Recensioni
 │   ├── contact.json             #   CTA finale, orari, card "Dove", footer
@@ -448,7 +449,7 @@ Clicca "Prenota" da smartphone: deve aprirsi la chat col numero corretto e il me
 
 ### 7.4 Quale trattamento viene richiesto (analytics)
 
-Ogni CTA WhatsApp sta dentro un elemento con `data-service`: l'`id` del massaggio
+Ogni CTA WhatsApp sta dentro un elemento con `data-service` (senza, il clic è registrato come `generale`): l'`id` del massaggio
 (es. `massaggio-rilassante`), `ceretta`, `consiglio` o `generale`. È il punto unico da cui
 l'evento analytics legge il trattamento: chi aggiunge un bottone WhatsApp usa
 `components/sections/booking-button.tsx`, e un test e2e verifica che nessun link ne resti fuori.
@@ -471,35 +472,41 @@ l'indirizzo: arriverebbe a chiunque scriva, anche senza appuntamento.
 
 ## 8. Modificare testi, prezzi e informazioni
 
-### 8.1 Dove si trova cosa
+### 8.1 Cosa voglio cambiare → quale file
 
-| Cosa | File |
+Tutto ciò che si può cambiare sta in `data/*.json`, mai nel codice: un test (`tests/no-hardcoded-content.test.ts`)
+fallisce se un prezzo, una durata o un contatto compare scritto in `components/` o `app/`.
+
+| Cosa voglio cambiare | File |
 |---|---|
 | Nome, SEO, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
 | Menu, "Prenota", etichette accessibili | `data/navigation.json` |
 | Titolo, sottotitolo, CTA e dati rapidi della hero | `data/hero.json` |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |
-| **Listino**: massaggi (durate, prezzi) e cerette (donna, uomo, pacchetti) | `data/services.json` |
+| **Listino**: voci, durate e prezzi di massaggi e cerette (donna, uomo, pacchetti) | **`data/listino.json`** |
+| Numero WhatsApp e messaggi precompilati, URL del sito, link Instagram | `data/site.json` (o le variabili d'ambiente §1) |
+| Titoli e testi delle sezioni Massaggi e Cerette, testo del bottone cerette | `data/services.json` |
 | Come funziona e domande frequenti | `data/steps.json` |
 | Recensioni | `data/testimonials.json` |
 | CTA finale, orari, card "Dove", footer | `data/contact.json` |
 
 ### 8.2 Cambiare il listino
 
+Il listino è tutto in **`data/listino.json`**: `massaggi` (card) e `cerette` (gruppi di tabelle).
 I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Miriana.
 
 - **Prezzi fissi per scelta**: ogni voce ha `"price": 25` (numero, non `"25 €"`). Usa `"priceFrom": 30`
   solo se il prezzo varia davvero: il sito mostra "da 30 €". Mai entrambi, mai nessuno: la build si ferma.
-- **Massaggi** (`massages.items`): `variants` è l'elenco delle durate, almeno una:
+- **Massaggi** (`massaggi`): `variants` è l'elenco delle durate, almeno una:
   ```json
   "variants": [{ "duration": "50 minuti", "price": 45 }, { "duration": "80 minuti", "price": 65 }]
   ```
   La prima durata è quella mostrata nel riepilogo su mobile. `details`: massimo 3 voci brevi.
-- **Cerette** (`waxing.groups`): un gruppo per tabella (`donna`, `uomo`, `pacchetti`); `"highlight": true`
+- **Cerette** (`cerette`): un gruppo per tabella (`donna`, `uomo`, `pacchetti`); `"highlight": true`
   lo mette in evidenza. Ogni voce: `{ "id": "gamba-intera", "name": "Gamba intera", "price": 25 }`,
   `note` facoltativa (es. "secondo la densità del pelo"). Gli `id` devono essere unici; un gruppo vuoto
   non viene mostrato.
-- Per aggiungere un massaggio basta una voce in `massages.items`: card, link WhatsApp precompilato,
+- Per aggiungere un massaggio basta una voce in `massaggi`: card, link WhatsApp precompilato,
   `data-service` e dati strutturati si generano da soli.
 
 ### 8.3 Altre regole per i campi
@@ -534,8 +541,8 @@ commerciale scorretta (direttiva Omnibus, Codice del Consumo). Svuotando `items`
 
 ### 8.6 Da confermare con Miriana
 
-Listino e prezzi, politica di disdetta (oggi "24 ore prima"), metodi di pagamento (oggi "contanti o
-carta"), orari, P.IVA. Tutti in `data/`.
+Listino e prezzi, orari, P.IVA. Tutti in `data/`. Disdetta: "avvisami almeno 24 ore prima" (deciso).
+Pagamenti: per scelta **nessuna informazione** sul sito (ci si organizza su WhatsApp); un test lo verifica.
 
 ---
 
@@ -566,7 +573,7 @@ npm run start
 - [ ] Risposta rapida con l'indirizzo configurata su WhatsApp Business (§7.5)
 - [ ] Foto reali in `data/images.json`, con il **ritratto di Miriana** in `portrait`
 - [ ] Recensioni **reali** in `data/testimonials.json`
-- [ ] Prezzi e durate verificati in `data/services.json`, FAQ (disdetta, pagamento) in `data/steps.json`
+- [ ] Prezzi e durate verificati in `data/services.json`, FAQ in `data/steps.json`
 - [ ] Testi dei vantaggi conformi alle procedure effettive (cera monouso, bassa temperatura…)
 - [ ] Privacy policy (e cookie policy, se aggiungi analytics) con link nel footer
 - [ ] Favicon (`app/icon.png`) e immagine social (`app/opengraph-image.jpg`, 1200 × 630)

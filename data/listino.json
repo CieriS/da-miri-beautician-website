@@ -1,0 +1,165 @@
+{
+  "massaggi": [
+    {
+      "id": "massaggio-rilassante",
+      "name": "Massaggio rilassante",
+      "tagline": "Per staccare la testa",
+      "description": "Manovre lente e avvolgenti con olio tiepido, per sciogliere lo stress della settimana e uscire più leggeri.",
+      "variants": [
+        {
+          "duration": "50 minuti",
+          "price": 45
+        },
+        {
+          "duration": "80 minuti",
+          "price": 65
+        }
+      ],
+      "details": [
+        "Olio tiepido a scelta",
+        "Schiena, gambe, braccia e collo",
+        "Musica soft e luci basse"
+      ]
+    },
+    {
+      "id": "massaggio-decontratturante",
+      "name": "Massaggio decontratturante",
+      "tagline": "Per schiena e collo contratti",
+      "description": "Pressione profonda sui punti di tensione di schiena, spalle e cervicale: per chi sta tanto al computer o fa sport.",
+      "variants": [
+        {
+          "duration": "50 minuti",
+          "price": 50
+        },
+        {
+          "duration": "80 minuti",
+          "price": 70
+        }
+      ],
+      "details": [
+        "Lavoro mirato sulle tensioni",
+        "Pressione concordata con te",
+        "Consigli di stretching finali"
+      ]
+    },
+    {
+      "id": "massaggio-drenante-gambe",
+      "name": "Massaggio drenante gambe",
+      "tagline": "Per gambe pesanti",
+      "description": "Movimenti ritmici dal piede verso l'alto che aiutano la circolazione e danno subito una sensazione di leggerezza.",
+      "variants": [
+        {
+          "duration": "40 minuti",
+          "price": 40
+        }
+      ],
+      "details": [
+        "Piedi, gambe e glutei",
+        "Crema drenante fresca",
+        "Ideale a fine giornata"
+      ]
+    }
+  ],
+  "cerette": [
+    {
+      "id": "donna",
+      "title": "Donna",
+      "items": [
+        {
+          "id": "sopracciglia",
+          "name": "Sopracciglia",
+          "price": 8
+        },
+        {
+          "id": "baffetto",
+          "name": "Baffetto",
+          "price": 5
+        },
+        {
+          "id": "ascelle",
+          "name": "Ascelle",
+          "price": 10
+        },
+        {
+          "id": "braccia",
+          "name": "Braccia",
+          "price": 15
+        },
+        {
+          "id": "mezza-gamba",
+          "name": "Mezza gamba",
+          "price": 15
+        },
+        {
+          "id": "gamba-intera",
+          "name": "Gamba intera",
+          "price": 25
+        },
+        {
+          "id": "inguine",
+          "name": "Inguine",
+          "price": 12
+        },
+        {
+          "id": "inguine-totale",
+          "name": "Inguine totale",
+          "price": 20
+        }
+      ]
+    },
+    {
+      "id": "uomo",
+      "title": "Uomo",
+      "items": [
+        {
+          "id": "uomo-ascelle",
+          "name": "Ascelle",
+          "price": 12
+        },
+        {
+          "id": "uomo-spalle",
+          "name": "Spalle",
+          "price": 12
+        },
+        {
+          "id": "uomo-petto",
+          "name": "Petto",
+          "price": 18
+        },
+        {
+          "id": "uomo-schiena",
+          "name": "Schiena",
+          "price": 20
+        },
+        {
+          "id": "uomo-gambe",
+          "name": "Gambe intere",
+          "priceFrom": 30,
+          "note": "secondo la densità del pelo"
+        }
+      ]
+    },
+    {
+      "id": "pacchetti",
+      "title": "Pacchetti",
+      "highlight": true,
+      "items": [
+        {
+          "id": "pacchetto-completo",
+          "name": "Gamba intera + inguine + ascelle",
+          "price": 40
+        },
+        {
+          "id": "pacchetto-estate",
+          "name": "Mezza gamba + ascelle",
+          "price": 22
+        },
+        {
+          "id": "pacchetto-uomo",
+          "name": "Uomo: schiena + spalle",
+          "price": 28
+        }
+      ]
+    }
+  ]
+}

@@ -87,26 +87,26 @@ describe("contenuti reali", () => {
 describe("casi limite dei dati", () => {
   test("massaggio senza durate", () => {
     const raw = clone();
-    raw.services.massages.items[0].variants = [];
+    raw.listino.massaggi[0].variants = [];
     expect(() => build(raw)).toThrow(/almeno una durata/);
   });
 
   test("voce di ceretta con price e priceFrom", () => {
     const raw = clone();
-    raw.services.waxing.groups[0].items[0] = { id: "x", name: "X", price: 5, priceFrom: 5 };
+    raw.listino.cerette[0].items[0] = { id: "x", name: "X", price: 5, priceFrom: 5 };
     expect(() => build(raw)).toThrow(/non entrambi/);
   });
 
   test("id di ceretta duplicato", () => {
     const raw = clone();
-    const [first] = raw.services.waxing.groups[0].items;
-    raw.services.waxing.groups[1].items.push({ ...first });
+    const [first] = raw.listino.cerette[0].items;
+    raw.listino.cerette[1].items.push({ ...first });
     expect(() => build(raw)).toThrow(/duplicato/);
   });
 
   test("gruppo di ceretta vuoto: nascosto", () => {
     const raw = clone();
-    raw.services.waxing.groups[2].items = [];
+    raw.listino.cerette[2].items = [];
     expect(build(raw).waxing.groups).toHaveLength(2);
   });
 
@@ -126,6 +126,10 @@ describe("casi limite dei dati", () => {
     const raw = clone();
     raw.benefits.imageCaption.label = "Lo studio · {area}";
     expect(() => build(raw)).toThrow(/\{area\}/);
+  });
+
+  test("nessuna informazione sui pagamenti nei testi", () => {
+    expect(JSON.stringify(build()).match(/pagament|contanti|\bcarta\b|bancomat|bonifico/i)).toBeNull();
   });
 
   test("numero WhatsApp di ambiente vuoto: si usa quello di site.json", () => {

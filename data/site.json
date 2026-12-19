@@ -1,9 +1,12 @@
 {
   "brand": "Da Miri",
-  "logo": { "text": "Da", "accent": "Miri" },
+  "logo": {
+    "text": "Da",
+    "accent": "Miri"
+  },
   "owner": "Miriana Rossetti",
   "role": "Estetista",
-  "url": "http://localhost:3000",
+  "url": "https://damiri.vercel.app",
   "locale": "it_IT",
   "seo": {
     "title": "Da Miri — Massaggi e cerette in studio privato",
@@ -30,11 +33,20 @@
   },
   "countryCode": "IT",
   "hours": [
-    { "days": "Lunedì — Venerdì", "time": "9:30 — 19:30" },
-    { "days": "Sabato", "time": "9:30 — 14:00" },
-    { "days": "Domenica", "time": "Chiuso" }
+    {
+      "days": "Lunedì — Venerdì",
+      "time": "9:30 — 19:30"
+    },
+    {
+      "days": "Sabato",
+      "time": "9:30 — 14:00"
+    },
+    {
+      "days": "Domenica",
+      "time": "Chiuso"
+    }
   ],
-  "instagramUrl": null,
+  "instagramUrl": "https://www.instagram.com/miriana_rossetti/",
   "vatNumber": "00000000000",
   "priceRange": "€€"
 }

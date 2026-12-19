@@ -160,16 +160,21 @@ export interface ServicesData {
     /** Testo per screen reader sui link esterni a WhatsApp. */
     whatsappHint: string;
   };
-  massages: { intro: SectionIntro; items: MassageItemData[] };
+  massages: { intro: SectionIntro };
   waxing: {
     intro: SectionIntro;
-    groups: WaxGroupData[];
     /** Inserito in `messages.service` al posto di {service}. */
     bookingService: string;
     bookingCta: string;
   };
   footnote: string;
   adviceCta: string;
+}
+
+/** `data/listino.json`: l'unico file con voci, durate e prezzi. */
+export interface ListinoData {
+  massaggi: MassageItemData[];
+  cerette: WaxGroupData[];
 }
 
 export interface StepData {
