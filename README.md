@@ -285,6 +285,7 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 - Con **"Riduci movimento"** attivo la pagina è **statica e completa**: nessuna animazione (nemmeno dissolvenze), sottolineature, tracciati e maschere già completi, "Come funziona" non fissato. Lo verifica `e2e/motion.e2e.ts`.
 - **Scroll-driven animations** solo dentro `@supports (animation-timeline: view())`: dove mancano (es. Firefox senza flag) resta la versione statica. Niente scroll hijacking, WebGL o cursori personalizzati.
 - Solo `transform`, `opacity` e `clip-path`, con un'eccezione voluta: l'onda `.stroke-accent` anima `background-size` (deve ripetersi su ogni riga del titolo, cosa che `clip-path` non permette); è piccola e non sposta il layout.
+- La rivelazione a maschera usa `clip-path` con angoli arrotondati e una breve dissolvenza, non un bordo sfumato vero: servirebbe `mask-image` animata, che ridisegna l'immagine a ogni frame (decisione del 2026-12-19; da rivedere solo se il browser rendesse composita l'animazione di `mask-image`).
 - Misure (Chromium headless, build di produzione, scroll dell'intera pagina): **CLS 0** a 375px e 1440px, chiaro e scuro; frame mediano e p95 a 16,7 ms, nessun frame oltre 33 ms. Lo spostamento del layout è anche un test e2e (CLS < 0,02).
 - Su **touch screen** i contenuti rivelati in hover su desktop sono sempre visibili (variante `can-hover:`).
 
