@@ -17,11 +17,6 @@ interface ButtonProps {
   icon?: ReactNode;
   /** Apre il link in una nuova scheda (WhatsApp, Maps, social). */
   external?: boolean;
-  /**
-   * @deprecated Il glitter è stato rimosso: la prop è ignorata e resta solo finché le
-   * sezioni non smettono di passarla. Da eliminare dopo il merge del nuovo contenuto.
-   */
-  glitter?: boolean | "ambient";
   className?: string;
   ariaLabel?: string;
   onClick?: () => void;

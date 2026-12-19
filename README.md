@@ -294,7 +294,7 @@ La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) 
 - **Aggiungere un'illustrazione a una sezione**: `ornament={<LineArt name="leaf" className="w-16" />}` su `<SectionHeading>`. I nomi disponibili sono `leaf`, `oil` e `stones`. Le illustrazioni sono sempre decorative (`aria-hidden`).
 - **Creare una nuova illustrazione**: aggiungi una voce in `illustrations` dentro `line-art.tsx`, con `viewBox`, `strokeWidth` e l'elenco dei `paths` (disegnati nell'ordine dell'array).
 - **Riflesso su una nuova card**: la card deve avere la classe `group` e `position: relative`; aggiungi `<span aria-hidden className="sheen-sweep" />` come primo figlio.
-- **Velocità**: durate e curve sono in `lib/motion.ts` (`softSpring`, `hoverSpring`, `BRUSH_EASE`) e nei blocchi `.sheen-sweep`, `.stroke-accent` e `.draw-path` di `globals.css` (curve `--ease-soft`, `--ease-stroke`).
+- **Velocità**: durate e curve sono in `lib/motion.ts` (`softSpring`, `hoverSpring`, `EASE_SOFT`) e nei blocchi `.sheen-sweep`, `.stroke-accent` e `.draw-path` di `globals.css` (curve `--ease-soft`, `--ease-stroke`).
 
 ---
 

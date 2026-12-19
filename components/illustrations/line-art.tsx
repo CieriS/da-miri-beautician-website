@@ -53,10 +53,6 @@ const illustrations = {
   leaf,
   oil,
   stones,
-  /* Alias temporanei dei vecchi soggetti (unghie): da togliere quando le sezioni usano i nuovi nomi. */
-  polish: oil,
-  file: stones,
-  nails: leaf,
 } satisfies Record<string, Illustration>;
 
 export type IllustrationName = keyof typeof illustrations;

@@ -200,10 +200,8 @@
     animation-delay: calc(var(--i, 0) * 60ms + 60ms);
   }
 
-  /* ───────────── Sottolineatura morbida sotto le parole in evidenza ─────────────
-   * `.brush-accent` è un alias temporaneo per le sezioni non ancora migrate. */
-  .stroke-accent,
-  .brush-accent {
+  /* ───────────── Sottolineatura morbida sotto le parole in evidenza ───────────── */
+  .stroke-accent {
     background-image: var(--accent-stroke);
     background-repeat: no-repeat;
     background-position: left bottom;
@@ -214,16 +212,16 @@
     margin-inline: -0.06em;
   }
 
-  .hero-rise :is(.stroke-accent, .brush-accent) {
+  .hero-rise .stroke-accent {
     animation: stroke-in 1.2s var(--ease-stroke) both;
     animation-delay: calc(var(--i, 0) * 110ms + 700ms);
   }
 
-  [data-reveal="hidden"] :is(.stroke-accent, .brush-accent) {
+  [data-reveal="hidden"] .stroke-accent {
     background-size: 0% 100%;
   }
 
-  [data-reveal="visible"] :is(.stroke-accent, .brush-accent) {
+  [data-reveal="visible"] .stroke-accent {
     transition: background-size 1.2s var(--ease-stroke);
     transition-delay: calc(var(--reveal-i, 0) * 90ms + 450ms);
   }
@@ -251,10 +249,8 @@
     animation: draw-in 1s var(--ease-stroke) 0.5s both;
   }
 
-  /* ───────────────────── Riflesso leggero sulle foto ─────────────────────
-   * `.gloss-sweep` è un alias temporaneo per le sezioni non ancora migrate. */
-  .sheen-sweep,
-  .gloss-sweep {
+  /* ───────────────────── Riflesso leggero sulle foto ───────────────────── */
+  .sheen-sweep {
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -262,8 +258,7 @@
     pointer-events: none;
   }
 
-  .sheen-sweep::before,
-  .gloss-sweep::before {
+  .sheen-sweep::before {
     content: "";
     position: absolute;
     inset: -20% -60%;
@@ -310,7 +305,7 @@
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .group:hover :is(.sheen-sweep, .gloss-sweep)::before {
+    .group:hover .sheen-sweep::before {
       opacity: 1;
       translate: 70% 0;
       transition:
@@ -321,8 +316,8 @@
 
   /* ─────────── Touch: il riflesso passa da solo quando la foto compare ─────────── */
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
-    [data-reveal="visible"] :is(.sheen-sweep, .gloss-sweep)::before,
-    .hero-sheen :is(.sheen-sweep, .gloss-sweep)::before {
+    [data-reveal="visible"] .sheen-sweep::before,
+    .hero-sheen .sheen-sweep::before {
       animation: sheen-pass 1.8s var(--ease-soft) both;
       animation-delay: calc(var(--reveal-i, 0) * 120ms + 700ms);
     }
@@ -341,8 +336,8 @@
       transform: none;
     }
 
-    :is(.stroke-accent, .brush-accent),
-    [data-reveal] :is(.stroke-accent, .brush-accent) {
+    .stroke-accent,
+    [data-reveal] .stroke-accent {
       animation: none;
       transition: none;
       background-size: 100% 100%;
