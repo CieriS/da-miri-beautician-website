@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { formatPrice, interpolate, priceText, resolvePrice } from "@/lib/format";
+import { formatPrice, interpolate, priceText, resolvePrice, startingPrice } from "@/lib/format";
 
 // Intl usa uno spazio non separabile prima di "€": normalizziamo per leggibilità.
 const plain = (text: string) => text.replace(/\s/g, " ");
@@ -54,5 +54,19 @@ describe("interpolate", () => {
 
   test("testo senza segnaposto invariato", () => {
     expect(interpolate("Ciao", {})).toBe("Ciao");
+  });
+});
+
+describe("startingPrice", () => {
+  test("il più basso fra i prezzi", () => {
+    expect(plain(startingPrice([45, 40, 65], "Massaggi"))).toBe("40 €");
+  });
+
+  test("un solo prezzo", () => {
+    expect(plain(startingPrice([8], "Cerette"))).toBe("8 €");
+  });
+
+  test("lista vuota: la build si ferma", () => {
+    expect(() => startingPrice([], "Cerette")).toThrow(/nessun prezzo/);
   });
 });
