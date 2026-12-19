@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  *   dell'idratazione tutti i contenuti sono visibili.
  * - Dopo l'idratazione vengono nascosti solo i blocchi ancora fuori schermo, che si
  *   rivelano all'ingresso nel viewport. Gli stili sono in app/globals.css
- *   (`[data-reveal]`, `[data-reveal-item]`, `.brush-accent`, `.draw-path`).
+ *   (`[data-reveal]`, `[data-reveal-item]`, `.stroke-accent`, `.draw-path`).
  */
 
 function isInViewport(node: HTMLElement): boolean {
