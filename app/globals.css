@@ -39,12 +39,10 @@
   );
   --image-overlay-blend: soft-light;
 
-  /* Animazioni a tema: pennellata, riflesso top coat, glitter */
-  --brush-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M6 72C62 64 150 61 232 63s128 4 162-1c5 5 3 13-4 16-56 9-142 9-210 9S46 92 12 91C3 89 0 78 6 72z' fill='%23d4a373' fill-opacity='.42'/%3E%3Cpath d='M44 71c84-5 192-6 296-3' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  --gloss-strong: rgb(255 255 255 / 0.55);
-  --gloss-soft: rgb(255 255 255 / 0.16);
-  --glitter-a: #f6e3cc;
-  --glitter-b: #c28a55;
+  /* Effetti sobri: sottolineatura morbida a onda e riflesso leggero */
+  --accent-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M4 92c48-8 96-8 144-2s96 6 144 0 72-6 104-3' fill='none' stroke='%23d4a373' stroke-opacity='.55' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sheen-strong: rgb(255 255 255 / 0.32);
+  --sheen-soft: rgb(255 255 255 / 0.08);
 }
 
 /* ───────────────────────── Design tokens · Dark ────────────────────────── */
@@ -66,11 +64,9 @@
   );
   --image-overlay-blend: normal;
 
-  --brush-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M6 72C62 64 150 61 232 63s128 4 162-1c5 5 3 13-4 16-56 9-142 9-210 9S46 92 12 91C3 89 0 78 6 72z' fill='%23e6ccb2' fill-opacity='.26'/%3E%3Cpath d='M44 71c84-5 192-6 296-3' fill='none' stroke='%23fff' stroke-opacity='.22' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  --gloss-strong: rgb(255 244 232 / 0.3);
-  --gloss-soft: rgb(255 244 232 / 0.08);
-  --glitter-a: #fff6ea;
-  --glitter-b: #e6ccb2;
+  --accent-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M4 92c48-8 96-8 144-2s96 6 144 0 72-6 104-3' fill='none' stroke='%23e6ccb2' stroke-opacity='.4' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sheen-strong: rgb(255 244 232 / 0.16);
+  --sheen-soft: rgb(255 244 232 / 0.04);
 }
 
 @theme inline {
@@ -88,8 +84,8 @@
 
   /* Uscita morbida e sovrasmorzata */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Gesto del pennello: partenza e arrivo lenti, stesura decisa al centro */
-  --ease-brush: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Tratto disegnato: partenza e arrivo lenti, stesura decisa al centro */
+  --ease-stroke: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* ───────────────────────────── Tipografia ──────────────────────────────── */
@@ -147,8 +143,9 @@
     color: var(--accent-foreground);
   }
 
+  /* `--accent-ink`: almeno 3:1 sullo sfondo in entrambi i temi (WCAG 1.4.11). */
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-ink);
     outline-offset: 3px;
   }
 }
@@ -203,9 +200,9 @@
     animation-delay: calc(var(--i, 0) * 60ms + 60ms);
   }
 
-  /* ─────────── Pennellata di smalto sotto le parole in evidenza ─────────── */
-  .brush-accent {
-    background-image: var(--brush-stroke);
+  /* ───────────── Sottolineatura morbida sotto le parole in evidenza ───────────── */
+  .stroke-accent {
+    background-image: var(--accent-stroke);
     background-repeat: no-repeat;
     background-position: left bottom;
     background-size: 100% 100%;
@@ -215,17 +212,17 @@
     margin-inline: -0.06em;
   }
 
-  .hero-rise .brush-accent {
-    animation: brush-in 1.2s var(--ease-brush) both;
+  .hero-rise .stroke-accent {
+    animation: stroke-in 1.2s var(--ease-stroke) both;
     animation-delay: calc(var(--i, 0) * 110ms + 700ms);
   }
 
-  [data-reveal="hidden"] .brush-accent {
+  [data-reveal="hidden"] .stroke-accent {
     background-size: 0% 100%;
   }
 
-  [data-reveal="visible"] .brush-accent {
-    transition: background-size 1.2s var(--ease-brush);
+  [data-reveal="visible"] .stroke-accent {
+    transition: background-size 1.2s var(--ease-stroke);
     transition-delay: calc(var(--reveal-i, 0) * 90ms + 450ms);
   }
 
@@ -242,18 +239,18 @@
 
   [data-reveal="visible"] .draw-path {
     transition:
-      stroke-dashoffset 1.4s var(--ease-brush),
+      stroke-dashoffset 1.4s var(--ease-stroke),
       opacity 0.01s linear;
     transition-delay: calc(var(--draw-i, 0) * 160ms + 150ms);
   }
 
   .logo-swash {
     stroke-dasharray: 1;
-    animation: draw-in 1s var(--ease-brush) 0.5s both;
+    animation: draw-in 1s var(--ease-stroke) 0.5s both;
   }
 
-  /* ─────────────────────── Riflesso "top coat" ─────────────────────── */
-  .gloss-sweep {
+  /* ───────────────────── Riflesso leggero sulle foto ───────────────────── */
+  .sheen-sweep {
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -261,49 +258,19 @@
     pointer-events: none;
   }
 
-  .gloss-sweep::before {
+  .sheen-sweep::before {
     content: "";
     position: absolute;
     inset: -20% -60%;
     background: linear-gradient(
       105deg,
       transparent 38%,
-      var(--gloss-strong) 48%,
-      var(--gloss-soft) 53%,
+      var(--sheen-strong) 48%,
+      var(--sheen-soft) 53%,
       transparent 62%
     );
     opacity: 0;
     translate: -70% 0;
-  }
-
-  /* ───────────────────────── Glitter sulle CTA ───────────────────────── */
-  .glitter {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s var(--ease-soft);
-  }
-
-  .glitter-particle {
-    position: absolute;
-    translate: -50% -50%;
-    background: linear-gradient(135deg, var(--glitter-a), var(--glitter-b));
-    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-    opacity: 0;
-    scale: 0;
-    animation: twinkle 1.6s var(--ease-soft) infinite paused;
-  }
-
-  /* Variante per mobile: scintilla da sola, a intervalli lunghi e discreti. */
-  .glitter--ambient {
-    opacity: 1;
-  }
-
-  .glitter--ambient .glitter-particle {
-    animation-name: twinkle-ambient;
-    animation-duration: 4.2s;
-    animation-play-state: running;
   }
 
   /* ───────────────── Servizi su mobile: fisarmonica animata ───────────────── */
@@ -333,54 +300,236 @@
     }
 
     .logo-link:hover .logo-swash {
-      animation: draw-in-again 0.8s var(--ease-brush) both;
+      animation: draw-in-again 0.8s var(--ease-stroke) both;
     }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .group:hover .gloss-sweep::before {
+    .group:hover .sheen-sweep::before {
       opacity: 1;
       translate: 70% 0;
       transition:
         translate 1.3s var(--ease-soft),
         opacity 0.2s linear;
     }
-
-    .group:hover .glitter,
-    .group:focus-visible .glitter {
-      opacity: 1;
-    }
-
-    .group:hover .glitter-particle,
-    .group:focus-visible .glitter-particle {
-      animation-play-state: running;
-    }
   }
 
   /* ─────────── Touch: il riflesso passa da solo quando la foto compare ─────────── */
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
-    [data-reveal="visible"] .gloss-sweep::before,
-    .hero-sheen .gloss-sweep::before {
-      animation: gloss-pass 1.8s var(--ease-soft) both;
+    [data-reveal="visible"] .sheen-sweep::before,
+    .hero-sheen .sheen-sweep::before {
+      animation: sheen-pass 1.8s var(--ease-soft) both;
       animation-delay: calc(var(--reveal-i, 0) * 120ms + 700ms);
     }
+  }
+
+  /* ═════════════════ Pacchetto "Respiro" (solo transform/opacity/clip-path) ═════════════════ */
+
+  /* Titolo della hero parola per parola (components/ui/word-rise.tsx). */
+  .word-rise {
+    display: inline-block;
+    animation: rise 0.9s var(--ease-soft) both;
+    animation-delay: calc(var(--w, 0) * 70ms + 170ms);
+  }
+
+  /* Ultima parola entrata → parte la sottolineatura (12 parole al massimo). */
+  .hero-title .stroke-accent {
+    animation: stroke-in 1.2s var(--ease-stroke) both;
+    animation-delay: 1s;
+  }
+
+  /* Foto della hero che "respira": 1 → 1.03 in ~6 s, solo la foto grande (non il ritratto). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-breathe > div > .graded-image {
+      animation: breathe 6s ease-in-out infinite alternate;
+    }
+  }
+
+  /* Rivelazione a maschera: si apre dal basso con angoli arrotondati e bordo che si
+   * dissolve nei primi istanti (`MaskReveal` in components/ui/reveal.tsx). */
+  [data-reveal="hidden"][data-reveal-mask] {
+    clip-path: inset(100% 0 0 0 round 1.5rem);
+    opacity: 0;
+  }
+
+  [data-reveal="visible"][data-reveal-mask] {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+    transition:
+      clip-path 1.3s var(--ease-soft),
+      opacity 0.5s linear;
+  }
+
+  /* Pulsazione unica della barra di prenotazione mobile (mai in loop). */
+  .booking-nudge {
+    animation: nudge 0.9s var(--ease-soft) 1 both;
+  }
+
+  /* ═══════════════════ Pacchetto "Scroll": scroll-driven animations CSS ═══════════════════
+   * Tutto dentro `@supports (animation-timeline: …)` e senza "Riduci movimento": dove non
+   * sono supportate resta la versione statica, già completa. Nessuno scroll hijacking. */
+
+  /* Illustrazioni dei passi: nascoste nella versione statica (sono decorative). */
+  .steps-art {
+    display: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Onda sotto le parole in evidenza: si disegna mentre il titolo entra nello schermo. */
+      [data-reveal] .stroke-accent {
+        animation: stroke-in linear both;
+        animation-timeline: view();
+        animation-range: entry 40% cover 40%;
+      }
+
+      /* Fondo di "Come funziona" che sfuma in entrata e in uscita. */
+      .section-tint::before {
+        animation: tint linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+
+      /* Parallasse leggera nella sezione studio (da tablet in su). */
+      @media (min-width: 48rem) {
+        .parallax-frame .parallax-image {
+          animation: parallax-image linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+
+        .parallax-leaf {
+          animation: parallax-leaf linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+      }
+
+      /* "Come funziona" fissato a schermo per un tratto breve (≤150vh su mobile). */
+      @media (min-height: 36rem) {
+        .steps-scroll {
+          height: 150svh;
+          view-timeline: --steps block;
+        }
+
+        .steps-sticky {
+          position: sticky;
+          top: 5.5rem;
+        }
+
+        .steps-art {
+          display: grid;
+        }
+
+        .steps-art-layer {
+          grid-area: 1 / 1;
+          opacity: 0;
+          animation: step-art linear both;
+          animation-timeline: --steps;
+          animation-range: contain calc(var(--step) * 33.33%) contain calc(var(--step) * 33.33% + 33.33%);
+        }
+
+        /* Fondo del passo attivo: solo uno pseudo-elemento, il testo resta al 100%. */
+        .steps-item::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          border-radius: inherit;
+          background: var(--background);
+          box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.25);
+          opacity: 0;
+          animation: step-focus linear both;
+          animation-timeline: --steps;
+          animation-range: contain calc(var(--step) * 33.33%) contain calc(var(--step) * 33.33% + 33.33%);
+        }
+
+        .steps-item {
+          isolation: isolate;
+        }
+
+        /* Il primo e l'ultimo passo restano accesi oltre gli estremi del tratto fissato. */
+        .steps-item:first-child::before,
+        .steps-art-layer:first-child {
+          animation-name: step-first;
+        }
+
+        .steps-item:last-child::before,
+        .steps-art-layer:last-child {
+          animation-name: step-last;
+        }
+      }
+
+      @media (min-width: 48rem) and (min-height: 36rem) {
+        .steps-scroll {
+          height: 200svh;
+        }
+
+        /* Su schermi larghi la lista è bassa: fissata a metà altezza, non schiacciata in alto. */
+        .steps-sticky {
+          top: max(5.5rem, calc(50svh - 12rem));
+        }
+      }
+    }
+  }
+
+  /* Fondo `surface` di "Come funziona" con bordi sfumati (statico se non animato). */
+  .section-tint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+    pointer-events: none;
   }
 
   /* ─────────────────────────── Riduci movimento ─────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     .hero-rise,
-    .menu-rise {
-      animation-name: fade;
+    .menu-rise,
+    .word-rise,
+    .booking-nudge {
+      animation: none;
+    }
+
+    [data-reveal="hidden"][data-reveal-mask] {
+      clip-path: none;
+      opacity: 1;
     }
 
     [data-reveal="hidden"] [data-reveal-item],
     [data-reveal="hidden"][data-reveal-self],
     .carousel-track[data-reveal="hidden"] > [data-reveal-item] {
       transform: none;
+      opacity: 1;
     }
 
-    .glitter--ambient {
-      display: none;
+    [data-reveal] [data-reveal-item],
+    [data-reveal][data-reveal-self],
+    [data-reveal][data-reveal-mask] {
+      transition: none;
+    }
+
+    .stroke-accent,
+    .hero-title .stroke-accent,
+    [data-reveal] .stroke-accent {
+      animation: none;
+      transition: none;
+      background-size: 100% 100%;
+    }
+
+    .logo-swash,
+    .logo-link:hover .logo-swash {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+
+    .draw-path,
+    [data-reveal] .draw-path {
+      transition: none;
+      stroke-dashoffset: 0;
+      opacity: 1;
     }
   }
 }
@@ -405,7 +554,7 @@
   }
 }
 
-@keyframes brush-in {
+@keyframes stroke-in {
   from {
     background-size: 0% 100%;
   }
@@ -433,7 +582,7 @@
   }
 }
 
-@keyframes gloss-pass {
+@keyframes sheen-pass {
   0% {
     opacity: 0;
     translate: -70% 0;
@@ -447,41 +596,100 @@
   }
 }
 
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0;
-    scale: 0;
-    rotate: 0deg;
+@keyframes breathe {
+  from {
+    transform: scale(1);
   }
-  40% {
-    opacity: 1;
-    scale: 1;
-    rotate: 45deg;
-  }
-  70% {
-    opacity: 0.7;
-    scale: 0.55;
-    rotate: 90deg;
+  to {
+    transform: scale(1.03);
   }
 }
 
-@keyframes twinkle-ambient {
+@keyframes nudge {
   0%,
-  34%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes tint {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
   100% {
     opacity: 0;
-    scale: 0;
-    rotate: 0deg;
   }
-  12% {
+}
+
+/* Ampiezza piccola: ±16px la foto (ingrandita del 6% per non scoprire i bordi), ±28px la foglia. */
+@keyframes parallax-image {
+  from {
+    transform: translate3d(0, -16px, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(0, 16px, 0) scale(1.06);
+  }
+}
+
+@keyframes parallax-leaf {
+  from {
+    transform: translate3d(0, 28px, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate3d(0, -28px, 0) rotate(4deg);
+  }
+}
+
+@keyframes step-focus {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  80% {
     opacity: 1;
-    scale: 1;
-    rotate: 45deg;
   }
-  22% {
-    opacity: 0.6;
-    scale: 0.5;
-    rotate: 90deg;
+}
+
+@keyframes step-first {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes step-last {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-art {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) rotate(-8deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) rotate(8deg);
   }
 }

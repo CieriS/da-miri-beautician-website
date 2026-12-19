@@ -1,9 +1,9 @@
 {
   "intro": {
-    "index": "04",
+    "index": "05",
     "eyebrow": "Recensioni",
-    "title": { "text": "Mani curate,", "accent": "clienti che tornano." },
-    "description": "Tenuta nel tempo e cura del dettaglio: è ciò che le clienti di Da Miri notano per primo."
+    "title": { "text": "Chi viene una volta,", "accent": "poi torna." },
+    "description": "Calma, mani esperte e prezzi chiari: è ciò che notano per primo le persone che passano da Da Miri."
   },
   "ratingLabel": "Valutazione: {rating} stelle su 5",
   "carouselLabel": "Recensioni: scorri per leggerne altre",
@@ -11,34 +11,50 @@
   "items": [
     {
       "id": "giulia",
-      "quote": "Il semipermanente rinforzato mi è durato quattro settimane piene, senza un solo sollevamento. E finalmente un'ora tutta per me.",
+      "quote": "Arrivavo con le spalle attaccate alle orecchie. Dopo cinquanta minuti di decontratturante ho dormito come non facevo da settimane.",
       "name": "Giulia M.",
-      "treatment": "Semipermanente Rinforzato",
-      "highlight": "4 settimane",
+      "treatment": "Massaggio decontratturante",
+      "highlight": "Spalle sciolte",
+      "rating": 5
+    },
+    {
+      "id": "marco",
+      "quote": "Prima ceretta alla schiena, ero in imbarazzo. Miriana è stata veloce e tranquilla, zero commenti e molto meno dolore del previsto.",
+      "name": "Marco T.",
+      "treatment": "Ceretta schiena",
+      "highlight": "Zero imbarazzo",
       "rating": 5
     },
     {
       "id": "francesca",
-      "quote": "Una precisione quasi maniacale sulle cuticole. La manicure russa più pulita che abbia mai fatto, e si vede anche dopo giorni.",
+      "quote": "Gamba intera, inguine e ascelle in meno di un'ora, con una cera che non scotta. E il prezzo era esattamente quello del sito.",
       "name": "Francesca L.",
-      "treatment": "Manicure Russa",
-      "highlight": "Precisione",
+      "treatment": "Pacchetto ceretta",
+      "highlight": "Prezzo chiaro",
       "rating": 5
     },
     {
       "id": "sara",
-      "quote": "Venivo da anni di gel spessi e unghie rovinate. Con Miriana sono sottili, naturali e resistenti: non torno più indietro.",
+      "quote": "Lavoro in piedi tutto il giorno. Il drenante gambe è diventato il mio appuntamento fisso del venerdì sera.",
       "name": "Sara P.",
-      "treatment": "Ricostruzione Gel",
-      "highlight": "Unghie sane",
+      "treatment": "Massaggio drenante gambe",
+      "highlight": "Gambe leggere",
+      "rating": 5
+    },
+    {
+      "id": "luca",
+      "quote": "Gliel'ho regalato a mia moglie e poi l'ho prenotato anche per me. Ambiente silenzioso, nessuna fretta: un'ora vera di pausa.",
+      "name": "Luca R.",
+      "treatment": "Massaggio rilassante",
+      "highlight": "Un'ora di pausa",
       "rating": 5
     },
     {
       "id": "chiara",
-      "quote": "Le ho mostrato una foto e l'ha resa ancora più bella. Ogni dettaglio della nail art era perfettamente simmetrico.",
+      "quote": "Ho la pelle sensibilissima e di solito resto rossa per un giorno. Qui niente irritazione, solo pelle liscia per settimane.",
       "name": "Chiara D.",
-      "treatment": "Nail Art Personalizzata",
-      "highlight": "Cura del dettaglio",
+      "treatment": "Ceretta gamba intera",
+      "highlight": "Pelle sensibile",
       "rating": 5
     }
   ]

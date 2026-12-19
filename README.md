@@ -1,9 +1,16 @@
 # Da Miri — Sito vetrina di Miriana Rossetti
 
-Sito one-page per **Da Miri**, l'home studio di onicotecnica di **Miriana Rossetti**.
-Lo stile è sofisticato e minimale, con animazioni ispirate al mestiere: pennellate di
-smalto, riflessi da top coat, illustrazioni a linea sottile e glitter. Ogni sezione porta
-alla **prenotazione su WhatsApp** con un messaggio già compilato.
+Sito one-page per **Da Miri**, lo studio privato di **massaggi e cerette** di **Miriana Rossetti**.
+Mobile first, prezzi sempre visibili, **nessuna posizione pubblicata** (l'indirizzo arriva su
+WhatsApp alla conferma). Ogni sezione porta alla **prenotazione su WhatsApp** con un messaggio
+già compilato per il trattamento scelto.
+
+Sezioni, nell'ordine: Hero → Studio (`#studio`) → Massaggi (`#massaggi`) → Cerette (`#cerette`) →
+Come funziona + FAQ (`#come-funziona`) → Recensioni (`#recensioni`) → Contatti (`#contatti`),
+più la barra "Prenota su WhatsApp" fissa su mobile.
+
+Lo stile è sofisticato e minimale, con animazioni calme: sottolineature morbide a onda,
+riflessi leggeri sulle foto e illustrazioni a linea sottile (foglia, goccia d'olio, pietre).
 
 | | |
 |---|---|
@@ -11,7 +18,7 @@ alla **prenotazione su WhatsApp** con un messaggio già compilato.
 | **Linguaggio** | TypeScript in modalità `strict` |
 | **Styling** | Tailwind CSS v4 (configurazione CSS-first in `app/globals.css`) |
 | **Tema** | `next-themes`: chiaro, scuro o di sistema |
-| **Animazioni** | CSS + IntersectionObserver (rivelazioni, pennellate, tracciati, riflessi, glitter) · Framer Motion (micro-interazioni) |
+| **Animazioni** | CSS + IntersectionObserver (rivelazioni, sottolineature, tracciati, riflessi) · scroll-driven animations CSS (passi fissati, parallasse, sfumature) · Framer Motion (micro-interazioni, CTA magnetica) |
 | **Target** | Mobile-first: barra di prenotazione fissa, fisarmonica servizi, caroselli con snap |
 | **Icone** | `lucide-react` |
 | **Font** | Playfair Display (titoli) + Geist (testo), ospitati in locale da `next/font` |
@@ -61,7 +68,7 @@ cp .env.example .env.local
 | Variabile | Descrizione |
 |---|---|
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Numero WhatsApp internazionale, **solo cifre** (es. `393471234567`). Ha la precedenza su `data/site.json`. |
-| `NEXT_PUBLIC_SITE_URL` | URL pubblico (es. `https://www.damiri.it`) per canonical, Open Graph e dati strutturati. Ha la precedenza su `data/site.json`. |
+| `NEXT_PUBLIC_SITE_URL` | URL pubblico per canonical, sitemap, robots, Open Graph e dati strutturati (oggi `https://damiri.vercel.app`). Ha la precedenza su `data/site.json`. |
 
 Senza `.env.local` vengono usati i valori di `data/site.json`.
 
@@ -93,12 +100,17 @@ autorizzate in `next.config.ts` → `allowedDevOrigins`; per altri indirizzi agg
 | `build` | Build di produzione: type-check, **validazione dei JSON** e generazione statica |
 | `start` | Serve la build di produzione |
 | `lint` | ESLint (`core-web-vitals` + TypeScript) |
+| `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD, SEO |
+| `e2e` | Test Playwright su telefono a 375px (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107, più un `next dev` sulla 3117 (`EXPIRED_PORT`) con `DISPONIBILITA_OGGI=2099-01-01` per provare la riga di disponibilità scaduta. Spegni prima `bun run dev` nella stessa cartella: Next ammette un solo `next dev` per progetto |
 
 Per verificare tutto prima di un deploy:
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run build
+bun run lint && bun run build && bun test && bun run e2e
 ```
+
+I test unitari controllano anche i casi limite dei dati (prezzo doppio o mancante, massaggio senza
+durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano zona, città, via o mappa.
 
 ---
 
@@ -107,55 +119,69 @@ npx tsc --noEmit && npm run lint && npm run build
 ```
 .
 ├── data/                        # ◆ DATI DA ESPORRE: solo JSON, nessuna logica
-│   ├── site.json                #   Brand, SEO, WhatsApp e messaggi, zona, orari, P.IVA
+│   ├── site.json                #   Brand, SEO, WhatsApp e messaggi, orari, P.IVA (nessuna posizione)
 │   ├── navigation.json          #   Voci di menu, etichette dell'header e accessibilità
 │   ├── hero.json                #   Titolo, sottotitolo, CTA, dati rapidi
+│   ├── disponibilita.json       #   Riga "posti liberi questa settimana" (attiva, scadenza)
+│   ├── scelta.json              #   "Scegli in 3 tocchi": domande, scelte, rimandi al listino
 │   ├── benefits.json            #   "Perché uno studio privato?" e vantaggi
-│   ├── services.json            #   Trattamenti, durate, prezzi, etichette delle card
-│   ├── gallery.json             #   Lavori della galleria
+│   ├── listino.json             #   ◆ LISTINO: massaggi (durate, prezzi) e cerette donna/uomo/pacchetti
+│   ├── services.json            #   Testi ed etichette delle sezioni Massaggi e Cerette
+│   ├── steps.json               #   "Come funziona" (3 passi) e domande frequenti
 │   ├── testimonials.json        #   Recensioni
-│   ├── contact.json             #   CTA finale, schede info, mappa, footer
+│   ├── contact.json             #   CTA finale, orari, card "Dove", footer
 │   └── images.json              #   Registro di tutte le immagini (src, alt, ritaglio)
 ├── lib/                         # ◆ LOGICA
 │   ├── types.ts                 #   Schema dei JSON (input) e dei contenuti risolti (output)
 │   ├── content.ts               #   Loader: valida i JSON, risolve riferimenti, genera link e prezzi
-│   ├── format.ts                #   formatPrice() e interpolate() per i segnaposto {chiave}
+│   ├── format.ts                #   formatPrice(), resolvePrice(), priceText(), interpolate()
+│   ├── scelta.ts                #   "Scegli in 3 tocchi": rimandi al listino e percorso (reducer puro)
+│   ├── disponibilita.ts         #   Riga di disponibilità: visibile o no alla data del build
 │   ├── icons.ts                 #   Registro delle icone utilizzabili dai JSON
 │   ├── whatsapp.ts              #   createWhatsAppLink()
-│   ├── schema.ts                #   JSON-LD schema.org/NailSalon
+│   ├── schema.ts                #   JSON-LD schema.org/BeautySalon (solo il paese, niente indirizzo)
 │   ├── motion.ts                #   Spring, curve e varianti di Framer Motion
 │   └── utils.ts                 #   cn()
 ├── components/                  # ◆ PRESENTAZIONE: ricevono contenuti già pronti come props
 │   ├── illustrations/
-│   │   └── line-art.tsx         #   Flacone di smalto, lima, unghie a mandorla (SVG tracciati)
+│   │   └── line-art.tsx         #   Foglia, goccia d'olio, pietre impilate (SVG tracciati, aria-hidden)
 │   ├── providers/
 │   │   └── providers.tsx        #   ThemeProvider + MotionConfig
 │   ├── sections/
-│   │   ├── header.tsx           #   Navigazione, tema, CTA con glitter, menu mobile
+│   │   ├── header.tsx           #   Navigazione, tema, CTA, menu mobile
 │   │   ├── hero.tsx
+│   │   ├── choose-treatment.tsx #   Sotto la hero: "Scegli in 3 tocchi"
+│   │   ├── chooser.tsx          #   Percorso a pulsanti (aria-pressed, risultato aria-live)
+│   │   ├── availability-note.tsx #  Riga della disponibilità (nulla se spenta o scaduta)
 │   │   ├── benefits.tsx
-│   │   ├── services.tsx
-│   │   ├── service-card.tsx     #   Card con rivelazione in hover e riflesso top coat
-│   │   ├── gallery.tsx
+│   │   ├── services.tsx         #   Massaggi: fisarmonica su mobile, card da tablet
+│   │   ├── service-card.tsx     #   Card massaggio con durate e prezzi, riflesso leggero
+│   │   ├── waxing.tsx           #   Cerette: listino + un'unica CTA
+│   │   ├── price-list.tsx       #   PriceList: una <table> per gruppo (donna, uomo, pacchetti)
+│   │   ├── how-it-works.tsx     #   "Come funziona": Steps + Faq
+│   │   ├── steps.tsx            #   Passi in <ol>
+│   │   ├── faq.tsx              #   Domande frequenti con <details> nativi
+│   │   ├── booking-button.tsx   #   CTA WhatsApp con attributo data-service (analytics)
 │   │   ├── testimonials.tsx
-│   │   ├── contact.tsx          #   Footer: CTA, mappa mockup, orari, indirizzo
+│   │   ├── contact.tsx          #   Footer: CTA, orari, card "Dove" (niente indirizzo né mappa)
 │   │   └── mobile-booking-bar.tsx # Barra "Prenota su WhatsApp" fissa su mobile
 │   └── ui/
-│       ├── accent.tsx           #   Parola in evidenza con pennellata di smalto
-│       ├── button.tsx           #   Bottone-link con spring e glitter (hover o ambient)
+│       ├── accent.tsx           #   Parola in evidenza con sottolineatura morbida
+│       ├── button.tsx           #   Bottone-link con spring; `sm` alto 44px (area di tocco)
 │       ├── carousel-track.tsx   #   Carosello con snap su mobile, griglia da tablet
 │       ├── container.tsx
-│       ├── glitter.tsx          #   Particelle glitter
-│       ├── graded-image.tsx     #   next/image + color grading + riflesso top coat
+│       ├── graded-image.tsx     #   next/image + color grading + riflesso leggero
 │       ├── hover-card.tsx
-│       ├── logo.tsx             #   Logo con colpo di pennello
+│       ├── logo.tsx             #   Logo con tratto disegnato
 │       ├── reveal.tsx           #   Rivelazione allo scroll resiliente (Stagger, FadeUp, Reveal)
 │       ├── rich-title.tsx       #   Rende i titoli { text, accent }
 │       ├── section-heading.tsx  #   Eyebrow, titolo, descrizione, illustrazione
 │       └── theme-toggle.tsx
 ├── app/
-│   ├── globals.css              #   Design tokens, tipografia, effetti a tema
-│   ├── layout.tsx               #   Font, metadata SEO da data/site.json
+│   ├── globals.css              #   Design tokens, tipografia, effetti
+│   ├── layout.tsx               #   Font, metadata SEO da data/site.json, Analytics
+│   ├── opengraph-image.tsx      #   Immagine social generata
+│   ├── robots.ts · sitemap.ts   #   robots.txt e sitemap.xml (logica in seo.ts)
 │   └── page.tsx                 #   Composizione: collega contenuti e sezioni
 ├── next.config.ts               #   Domini autorizzati per le immagini remote
 └── .env.example
@@ -187,7 +213,7 @@ I JSON non contengono logica, ma possono usare:
 
 - **riferimenti**: `"image": "hero"` punta a una chiave di `data/images.json`; `"icon": "gem"` punta a un'icona registrata in `lib/icons.ts`;
 - **segnaposto**: `"Fondatrice di {brand}"`, sostituiti dal loader (elenco completo al §8.3);
-- **titoli con enfasi**: `{ "text": "Non un salone.", "accent": "Il tuo momento." }`. La parte `accent` è in corsivo, con la pennellata di smalto.
+- **titoli con enfasi**: `{ "text": "Non un salone.", "accent": "Il tuo momento." }`. La parte `accent` è in corsivo, con la sottolineatura morbida.
 
 ### 3.2 `lib/`: come si elaborano
 
@@ -197,9 +223,10 @@ I JSON non contengono logica, ma possono usare:
 2. **Validazione a runtime** (sempre durante la build statica). Immagini inesistenti, icone non registrate, segnaposto sconosciuti e valutazioni fuori scala (1–5) generano errori espliciti con prefisso `[data]`.
 3. **Risoluzione** delle chiavi immagine e dei nomi icona.
 4. **Variabili d'ambiente**, che sovrascrivono numero WhatsApp e URL.
-5. **Dati derivati**: link WhatsApp per ogni servizio e lavoro, prezzi formattati (`30 €`), testi con segnaposto sostituiti.
+5. **Dati derivati**: link WhatsApp per ogni trattamento (con il `data-service` per l'analytics), prezzi validati e formattati (`30 €`, `da 30 €`), elenco delle offerte per il JSON-LD, testi con segnaposto sostituiti.
 
-L'output sono oggetti tipizzati (`HeroContent`, `ServicesContent`…) definiti in `lib/types.ts`.
+L'output sono oggetti tipizzati (`HeroContent`, `MassagesContent`, `WaxingContent`…) definiti in `lib/types.ts`.
+Tutto passa da `buildContent(dati, ambiente)`, una funzione pura: i test la chiamano con dati modificati.
 
 > **Passare a un CMS** (Sanity, Contentful, Strapi…) significa riscrivere solo
 > `lib/content.ts` mantenendo gli stessi tipi di output: i componenti restano invariati.
@@ -215,12 +242,13 @@ La pagina è **statica** (`○ /` in `next build`). Solo le parti interattive so
 
 | Componente | Tipo | Perché |
 |---|---|---|
-| `sections/*` (tranne header e card), `ui/container`, `ui/section-heading`, `ui/rich-title`, `ui/graded-image`, `ui/glitter` | Server | Markup statico |
+| `sections/*` (tranne header e card), `ui/container`, `ui/section-heading`, `ui/rich-title`, `ui/graded-image` | Server | Markup statico |
 | `providers/providers.tsx` | **Client** | Context di tema e motion |
 | `sections/header.tsx` | **Client** | Scroll, menu mobile, tasto Esc |
 | `sections/service-card.tsx`, `ui/button.tsx`, `ui/hover-card.tsx` | **Client** | Spring in hover e tap |
 | `ui/reveal.tsx`, `ui/carousel-track.tsx` | **Client** | IntersectionObserver e indicatori del carosello |
 | `sections/mobile-booking-bar.tsx` | **Client** | Mostra o nasconde la barra in base allo scroll |
+| `sections/chooser.tsx` | **Client** | Stato del percorso "Scegli in 3 tocchi" |
 | `ui/accent.tsx`, `ui/logo.tsx`, `illustrations/line-art.tsx` | Server | Animazioni in puro CSS |
 | `ui/theme-toggle.tsx` | **Client** | `useTheme()` |
 
@@ -234,12 +262,21 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 | Animazione | Dove | Tecnica | File |
 |---|---|---|---|
 | **Ingresso della hero** | Titolo, testo, CTA e dati rapidi | CSS `@keyframes rise` in sequenza: parte al primo paint, senza JavaScript | `.hero-rise` |
+| **Titolo parola per parola** | Titolo della hero | Ogni parola è un `inline-block` con `rise` sfalsato (max 12 passi); gli spazi restano testo | `components/ui/word-rise.tsx`, `.word-rise` |
+| **Foto che respira** | Immagine grande della hero | `transform: scale(1 → 1.03)`, ciclo di 6 s avanti e indietro | `.hero-breathe` |
+| **Rivelazione a maschera** | Foto della sezione studio | `clip-path: inset(… round 1.5rem)` che si apre dal basso, bordo che si dissolve | `MaskReveal` in `reveal.tsx`, `[data-reveal-mask]` |
+| **Listino a cascata** | Righe delle tabelle cerette | `data-reveal-item` per riga, indice per gruppo (max 8); prezzi con cifre tabellari, nessun contatore | `sections/price-list.tsx` |
+| **CTA magnetica** | Bottoni WhatsApp, solo desktop con puntatore preciso | Segue il puntatore di max 8px (spring Framer Motion) | `components/ui/button.tsx` (`magnetic`), `magnetOffset` in `lib/motion.ts` |
+| **Promemoria della barra** | Barra di prenotazione mobile | Una sola pulsazione dopo 20 s senza interazioni, mai ripetuta | `sections/mobile-booking-bar.tsx`, `scheduleIdleOnce`, `.booking-nudge` |
+| **Onda disegnata allo scroll** | Parole in evidenza dei titoli di sezione | `animation-timeline: view()`: la sottolineatura segue l'ingresso del titolo | `.stroke-accent` |
+| **Passi fissati** | "Come funziona" | Lista `sticky` in un contenitore di 150svh (mobile) / 200svh (desktop); fondo del passo attivo e illustrazione (foglia → goccia → pietre) guidati da una `view-timeline` | `sections/steps.tsx`, `.steps-*` |
+| **Parallasse a strati** | Sezione studio, da 768px | Foto ±16px, foglia ±28px in senso opposto, `view()` | `.parallax-image`, `.parallax-leaf` |
+| **Sfondo che sfuma** | Ingresso e uscita di "Come funziona" | `opacity` del fondo `surface` legata allo scroll, bordi a maschera sfumata | `.section-tint` |
 | **Fade-up con stagger** | Tutti i blocchi, allo scroll | IntersectionObserver + transizioni CSS | `components/ui/reveal.tsx`, `[data-reveal]` |
-| **Pennellata di smalto** | Sotto le parole in evidenza dei titoli | `background-size` di un pennello SVG; `box-decoration-break: clone` la ripete su ogni riga | `components/ui/accent.tsx`, `.brush-accent` |
-| **Colpo di pennello del logo** | Sotto "Miri", ridisegnato in hover | `stroke-dashoffset` con `pathLength="1"` | `components/ui/logo.tsx`, `.logo-swash` |
-| **Illustrazioni line-art** | Flacone (servizi), lima (vantaggi), unghie (galleria) | `stroke-dashoffset`, tracciati in sequenza | `components/illustrations/line-art.tsx`, `.draw-path` |
-| **Riflesso top coat** | Foto e card servizi | Desktop: in hover. Touch: passa da solo quando la foto compare | `.gloss-sweep` in `globals.css` |
-| **Glitter** | CTA di prenotazione | Desktop: in hover e focus. Mobile: scintillio periodico sulla barra fissa e nel menu (`glitter="ambient"`) | `components/ui/glitter.tsx`, `.glitter` |
+| **Sottolineatura morbida** | Sotto le parole in evidenza dei titoli | `background-size` di un'onda SVG; `box-decoration-break: clone` la ripete su ogni riga | `components/ui/accent.tsx`, `.stroke-accent` |
+| **Tratto del logo** | Sotto "Miri", ridisegnato in hover | `stroke-dashoffset` con `pathLength="1"` | `components/ui/logo.tsx`, `.logo-swash` |
+| **Illustrazioni line-art** | Foglia, goccia d'olio, pietre (intestazioni di sezione) | `stroke-dashoffset`, tracciati in sequenza | `components/illustrations/line-art.tsx`, `.draw-path` |
+| **Riflesso leggero** | Foto e card servizi | Desktop: in hover. Touch: passa da solo quando la foto compare | `.sheen-sweep` in `globals.css` |
 | **Micro-interazioni** | Bottoni, card, switch del tema, menu | Framer Motion `whileHover` / `whileTap` / `AnimatePresence` | `lib/motion.ts` → `hoverSpring` |
 
 ### Contenuti sempre visibili (anche senza JavaScript)
@@ -251,18 +288,23 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 
 ### Scelte di prestazioni e accessibilità
 
-- Riflesso, glitter, pennellate e tracciati sono **solo CSS** e animano proprietà leggere (`translate`, `scale`, `opacity`, `stroke-dashoffset`).
+- Riflesso, sottolineature e tracciati sono **solo CSS** e animano proprietà leggere (`translate`, `scale`, `opacity`, `stroke-dashoffset`).
 - L'immagine della hero (LCP) non ha animazione d'ingresso.
-- Con **"Riduci movimento"** attivo: niente traslazioni, riflessi o glitter; restano dissolvenze brevi, pennellate e tracciati.
+- Con **"Riduci movimento"** attivo la pagina è **statica e completa**: nessuna animazione (nemmeno dissolvenze), sottolineature, tracciati e maschere già completi, "Come funziona" non fissato. Lo verifica `e2e/motion.e2e.ts`.
+- **Scroll-driven animations** solo dentro `@supports (animation-timeline: view())`: dove mancano (es. Firefox senza flag) resta la versione statica. Niente scroll hijacking, WebGL o cursori personalizzati.
+- Solo `transform`, `opacity` e `clip-path`, con un'eccezione voluta: l'onda `.stroke-accent` anima `background-size` (deve ripetersi su ogni riga del titolo, cosa che `clip-path` non permette); è piccola e non sposta il layout.
+- La rivelazione a maschera usa `clip-path` con angoli arrotondati e una breve dissolvenza, non un bordo sfumato vero: servirebbe `mask-image` animata, che ridisegna l'immagine a ogni frame (decisione del 2026-12-19; da rivedere solo se il browser rendesse composita l'animazione di `mask-image`).
+- Misure (Chromium headless, build di produzione, scroll dell'intera pagina): **CLS 0** a 375px e 1440px, chiaro e scuro; frame mediano e p95 a 16,7 ms, nessun frame oltre 33 ms. Lo spostamento del layout è anche un test e2e (CLS < 0,02).
 - Su **touch screen** i contenuti rivelati in hover su desktop sono sempre visibili (variante `can-hover:`).
 
 ### Esperienza mobile (target principale)
 
 | Elemento | Comportamento su smartphone | File |
 |---|---|---|
-| **Barra di prenotazione** | Fissa in basso nella zona del pollice, con glitter discreto. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
+| **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
 | **Header e menu** | Solo logo, tema e menu (target da 44px). Il menu è a tutto schermo, con voci grandi e CTA WhatsApp in fondo | `sections/header.tsx` |
-| **Hero** | Due CTA sulla stessa riga, immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
+| **Hero** | Due CTA sulla stessa riga, sotto la riga di disponibilità (se attiva), immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
+| **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
@@ -272,11 +314,10 @@ La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) 
 
 ### Personalizzare
 
-- **Aggiungere un'illustrazione a una sezione**: `ornament={<LineArt name="polish" className="w-16" />}` su `<SectionHeading>`. I nomi disponibili sono `polish`, `file` e `nails`.
+- **Aggiungere un'illustrazione a una sezione**: `ornament={<LineArt name="leaf" className="w-16" />}` su `<SectionHeading>`. I nomi disponibili sono `leaf`, `oil` e `stones`. Le illustrazioni sono sempre decorative (`aria-hidden`).
 - **Creare una nuova illustrazione**: aggiungi una voce in `illustrations` dentro `line-art.tsx`, con `viewBox`, `strokeWidth` e l'elenco dei `paths` (disegnati nell'ordine dell'array).
-- **Glitter su un altro bottone**: `<Button glitter …>`.
-- **Riflesso su una nuova card**: la card deve avere la classe `group` e `position: relative`; aggiungi `<span aria-hidden className="gloss-sweep" />` come primo figlio.
-- **Velocità**: durate e curve sono in `lib/motion.ts` (`softSpring`, `hoverSpring`, `BRUSH_EASE`) e nei blocchi `.gloss-sweep` e `.glitter-particle` di `globals.css`.
+- **Riflesso su una nuova card**: la card deve avere la classe `group` e `position: relative`; aggiungi `<span aria-hidden className="sheen-sweep" />` come primo figlio.
+- **Velocità**: durate e curve sono in `lib/motion.ts` (`hoverSpring`, `EASE_SOFT`; logica pura testata in `tests/motion.test.ts`) e nei blocchi `.sheen-sweep`, `.stroke-accent` e `.draw-path` di `globals.css` (curve `--ease-soft`, `--ease-stroke`).
 
 ---
 
@@ -310,18 +351,17 @@ Il blocco `@theme inline` genera le utility Tailwind corrispondenti (`bg-accent`
 l'esadecimale**: tutte le sezioni si aggiornano.
 
 > `--accent-ink` esiste perché il nude `#D4A373` su `#FAFAFA` ha un contrasto di circa 2,2:1,
-> troppo basso per i testi piccoli. Se cambi `--accent`, scegli un `--accent-ink` con
+> troppo basso per i testi piccoli e per il contorno del focus (che infatti usa `--accent-ink`). Se cambi `--accent`, scegli un `--accent-ink` con
 > contrasto ≥ 4,5:1 sullo sfondo ([WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)).
 
-### 5.2 Colori degli effetti a tema
+### 5.2 Colori degli effetti
 
 | Token | Effetto |
 |---|---|
-| `--brush-stroke` | SVG del pennello (data URI). Cambia `fill` (`%23` + esadecimale) e `fill-opacity` per colore e intensità. |
-| `--gloss-strong`, `--gloss-soft` | Luminosità del riflesso top coat |
-| `--glitter-a`, `--glitter-b` | Sfumatura delle particelle glitter |
+| `--accent-stroke` | SVG dell'onda sotto le parole in evidenza (data URI). Cambia `stroke` (`%23` + esadecimale) e `stroke-opacity` per colore e intensità. |
+| `--sheen-strong`, `--sheen-soft` | Luminosità del riflesso leggero sulle foto |
 
-> Nel data URI il `#` va scritto `%23`: per esempio `fill='%23d4a373'`.
+> Nel data URI il `#` va scritto `%23`: per esempio `stroke='%23d4a373'`.
 
 ### 5.3 Color grading delle immagini
 
@@ -350,7 +390,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 {
   "hero": {
     "src": "/images/hero.jpg",
-    "alt": "Mani di una cliente con ricostruzione nude a mandorla",
+    "alt": "Mani che versano olio da massaggio sulla schiena di una persona sdraiata sul lettino",
     "position": "50% 35%"
   }
 }
@@ -359,7 +399,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 | Campo | Descrizione |
 |---|---|
 | `src` | Percorso locale (in `public/`) oppure URL remoto autorizzato |
-| `alt` | Descrizione accessibile, specifica (forma, colore, tecnica) |
+| `alt` | Descrizione accessibile in italiano di ciò che si vede davvero (persone, gesto, luce) |
 | `position` | *Opzionale.* `object-position` per spostare il ritaglio |
 
 ### 6.1 Formati consigliati
@@ -369,7 +409,6 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 | `hero` | Hero, arco a tutta altezza | 4:5 su mobile, verticale su desktop | ≥ 1600 × 2200 px |
 | `portrait` | Miniatura accanto al nome | 1:1 | **Ritratto di Miriana**, ≥ 400 px |
 | `studio` | Sezione vantaggi | 4:3 su mobile, 1:1 su desktop | ≥ 1400 × 1400 px |
-| `gallery-*` | Galleria | **3:4** | ≥ 1200 × 1600 px |
 
 ### 6.2 Passare a immagini locali
 
@@ -379,21 +418,7 @@ Tutte le immagini sono in **`data/images.json`**. Gli altri JSON le richiamano p
 
 `next/image` genera da solo le versioni responsive (WebP/AVIF).
 
-### 6.3 Aggiungere un lavoro alla galleria
-
-1. `data/images.json`:
-   ```json
-   "gallery-french-micro": { "src": "/images/lavori/french-micro.jpg", "alt": "French sottilissima su unghie corte squadrate" }
-   ```
-2. `data/gallery.json` → `items`:
-   ```json
-   { "id": "french-micro", "title": "Micro French", "technique": "Semipermanente", "image": "gallery-french-micro" }
-   ```
-
-Con un **multiplo di 3** elementi la griglia desktop resta bilanciata. Se la chiave
-immagine è sbagliata, la build si ferma con `[data] Immagine "…" non trovata`.
-
-### 6.4 Immagini da un altro dominio
+### 6.3 Immagini da un altro dominio
 
 ```ts
 // next.config.ts
@@ -434,65 +459,141 @@ Sono in `data/site.json` → `whatsapp.messages`:
 
 | Chiave | Usato da | Segnaposto |
 |---|---|---|
-| `default` | "Prenota ora" (header), "Prenota su WhatsApp" e "Scrivi su WhatsApp" (footer) | — |
-| `service` | Ogni card trattamento | `{service}` |
-| `look` | "Voglio questo look" in galleria | `{look}` |
-| `advice` | "Chiedi un consiglio" (servizi) | — |
+| Chiave | Usato da | Segnaposto |
+|---|---|---|
+| `default` | "Prenota" (header), barra mobile, "Prenota su WhatsApp" e "Scrivi su WhatsApp" (footer) | — |
+| `service` | Ogni massaggio e la CTA delle cerette (`waxing.bookingService`, es. "una ceretta") | `{service}` |
+| `advice` | "Chiedi un consiglio" (massaggi) | — |
 
 I link vengono generati in `lib/content.ts` tramite `createWhatsAppLink()` (`lib/whatsapp.ts`).
 
 ### 7.3 Verifica
 
-Clicca "Prenota ora" da smartphone: deve aprirsi la chat col numero corretto e il messaggio già scritto.
+Clicca "Prenota" da smartphone: deve aprirsi la chat col numero corretto e il messaggio già scritto.
+
+### 7.4 Quale trattamento viene richiesto (analytics)
+
+Ogni CTA WhatsApp sta dentro un elemento con `data-service` (senza, il clic è registrato come `generale`): l'`id` del massaggio
+(es. `massaggio-rilassante`), `ceretta`, `consiglio` o `generale`. È il punto unico da cui
+l'evento analytics legge il trattamento: chi aggiunge un bottone WhatsApp usa
+`components/sections/booking-button.tsx`, e un test e2e verifica che nessun link ne resti fuori.
+
+### 7.5 Per Miriana: l'indirizzo in automatico con WhatsApp Business
+
+Il sito non mostra l'indirizzo: il messaggio della cliente arriva già scritto, e l'indirizzo lo
+mandi tu quando confermi. Per non riscriverlo ogni volta, sul telefono con **WhatsApp Business**:
+
+1. **Impostazioni → Strumenti per l'attività → Risposte rapide → Aggiungi** (icona `+`).
+2. Messaggio, per esempio: *"Perfetto, ti aspetto! Lo studio è in [via e numero], citofono [nome]. Arriva 5 minuti prima 😊"*.
+3. Scorciatoia: `/indirizzo`.
+4. Quando confermi un appuntamento, scrivi `/` nella chat e scegli la risposta.
+
+Facoltativo: **Strumenti per l'attività → Messaggio di benvenuto** per rispondere subito a chi scrive
+la prima volta (es. *"Ciao! Ti rispondo appena finisco con la persona in studio"*). Non metterci
+l'indirizzo: arriverebbe a chiunque scriva, anche senza appuntamento.
 
 ---
 
 ## 8. Modificare testi, prezzi e informazioni
 
-### 8.1 Dove si trova cosa
+### 8.1 Cosa voglio cambiare → quale file
 
-| Cosa | File |
+Tutto ciò che si può cambiare sta in `data/*.json`, mai nel codice: un test (`tests/no-hardcoded-content.test.ts`)
+fallisce se un prezzo, una durata o un contatto compare scritto in `components/` o `app/`.
+
+| Cosa voglio cambiare | File |
 |---|---|
-| Nome, SEO, zona, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
-| Menu, "Prenota ora", etichette accessibili | `data/navigation.json` |
+| Nome, SEO, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
+| Menu, "Prenota", etichette accessibili | `data/navigation.json` |
 | Titolo, sottotitolo, CTA e dati rapidi della hero | `data/hero.json` |
+| **Disponibilità della settimana** (riga sotto le CTA della hero) | **`data/disponibilita.json`** (§8.7) |
+| "Scegli in 3 tocchi": domande, scelte e trattamento proposto | `data/scelta.json` (§8.8) |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |
-| Trattamenti, durate, prezzi, nota prezzi | `data/services.json` |
-| Galleria | `data/gallery.json` + `data/images.json` |
+| **Listino**: voci, durate e prezzi di massaggi e cerette (donna, uomo, pacchetti) | **`data/listino.json`** |
+| Numero WhatsApp e messaggi precompilati, URL del sito, link Instagram | `data/site.json` (o le variabili d'ambiente §1) |
+| Titoli e testi delle sezioni Massaggi e Cerette, testo del bottone cerette | `data/services.json` |
+| Come funziona e domande frequenti | `data/steps.json` |
 | Recensioni | `data/testimonials.json` |
-| CTA finale, schede info, mappa, footer | `data/contact.json` |
+| CTA finale, orari, card "Dove", footer | `data/contact.json` |
 
-### 8.2 Regole per i campi
+### 8.2 Cambiare il listino
 
-- **Titoli**: `{ "text": "…", "accent": "…" }`. `accent` è opzionale e riceve corsivo e pennellata.
-- **Servizi**: `priceFrom` è un **numero** (`30`, non `"30 €"`) e viene formattato in automatico. `priceNote` è opzionale (`"/ unghia"`). Tieni `details` a **massimo 3 voci brevi** (~30 caratteri).
+Il listino è tutto in **`data/listino.json`**: `massaggi` (card) e `cerette` (gruppi di tabelle).
+I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Miriana.
+
+- **Prezzi fissi per scelta**: ogni voce ha `"price": 25` (numero, non `"25 €"`). Usa `"priceFrom": 30`
+  solo se il prezzo varia davvero: il sito mostra "da 30 €". Mai entrambi, mai nessuno: la build si ferma.
+- **Massaggi** (`massaggi`): `variants` è l'elenco delle durate, almeno una:
+  ```json
+  "variants": [{ "duration": "50 minuti", "price": 45 }, { "duration": "80 minuti", "price": 65 }]
+  ```
+  La prima durata è quella mostrata nel riepilogo su mobile. `details`: massimo 3 voci brevi.
+- **Cerette** (`cerette`): un gruppo per tabella (`donna`, `uomo`, `pacchetti`); `"highlight": true`
+  lo mette in evidenza. Ogni voce: `{ "id": "gamba-intera", "name": "Gamba intera", "price": 25 }`,
+  `note` facoltativa (es. "secondo la densità del pelo"). Gli `id` devono essere unici; un gruppo vuoto
+  non viene mostrato.
+- Per aggiungere un massaggio basta una voce in `massaggi`: card, link WhatsApp precompilato,
+  `data-service` e dati strutturati si generano da soli.
+
+### 8.3 Altre regole per i campi
+
+- **Titoli**: `{ "text": "…", "accent": "…" }`. `accent` è opzionale e riceve corsivo e sottolineatura morbida.
 - **Icone dei vantaggi**: `"icon"` accetta `droplets`, `gem`, `hand`, `heart`, `leaf`, `shield-check`, `sparkles`, `star`. Per aggiungerne altre, registrale in `lib/icons.ts` (catalogo su [lucide.dev/icons](https://lucide.dev/icons)).
-- **Recensioni**: `rating` è un intero da 1 a 5.
+- **FAQ**: in `steps.json` → `faq.items`, `{ "id", "question", "answer" }`; lista vuota = FAQ nascoste.
 - **Instagram**: in `site.json` `"instagramUrl": "https://instagram.com/…"` mostra il link nel footer; `null` lo nasconde.
-- **Link di navigazione**: `href` deve corrispondere all'`id` di una sezione (`#studio`, `#servizi`, `#lavori`, `#recensioni`, `#contatti`).
+- **Link di navigazione**: `href` deve corrispondere all'`id` di una sezione (`#studio`, `#massaggi`, `#cerette`, `#come-funziona`, `#recensioni`, `#contatti`).
+- **Posizione**: non esiste nessun campo per zona, città o indirizzo, di proposito. Non aggiungerli ai testi.
+  Il JSON-LD pubblica solo il paese (`countryCode`).
 
-### 8.3 Segnaposto disponibili
+### 8.4 Segnaposto disponibili
 
 | Segnaposto | Valore | Utilizzabile in |
 |---|---|---|
-| `{brand}` | `site.brand` | `navigation.labels.home`, `hero.portrait.caption`, `benefits.imageCaption.label`, `contact.address.headline`, `contact.map.*`, `contact.footer.copyright` |
+| `{brand}` | `site.brand` | `navigation.labels.home`, `hero.portrait.caption`, `benefits.imageCaption.label`, `contact.footer.copyright` |
 | `{owner}` | `site.owner` | come sopra |
-| `{area}` / `{city}` | `site.location` | come sopra |
 | `{vatNumber}` | `site.vatNumber` | come sopra |
 | `{year}` | anno corrente (alla build) | come sopra |
-| `{service}` | nome del trattamento | `site.whatsapp.messages.service` |
-| `{look}` | titolo del lavoro | `site.whatsapp.messages.look`, `gallery.lookAriaLabel` |
+| `{service}` | nome del trattamento | `site.whatsapp.messages.service`, `services.labels.bookService` |
 | `{rating}` | valutazione | `testimonials.ratingLabel` |
 
-Un segnaposto scritto male (es. `{brnad}`) blocca la build con l'elenco di quelli validi.
+Un segnaposto scritto male (es. `{brnad}`) o rimosso (`{area}`, `{city}`) blocca la build con l'elenco di quelli validi.
 
-### 8.4 Recensioni
+### 8.5 Recensioni
 
-Quelle incluse sono **segnaposto**. Sostituiscile con recensioni **reali**, con il consenso
-delle clienti. Pubblicare recensioni inventate è una pratica commerciale scorretta
-(Codice del Consumo).
+Decisione del 2026-12-19: le recensioni sono **tenute** ma sono **inventate** (6, miste donne/uomini,
+legate ai trattamenti attuali). Vanno sostituite con recensioni **reali**, con il consenso delle
+persone, appena arrivano. Rischio noto: in UE pubblicare recensioni false come vere è una pratica
+commerciale scorretta (direttiva Omnibus, Codice del Consumo). Svuotando `items` la sezione sparisce.
+
+### 8.6 Da confermare con Miriana
+
+Listino e prezzi, orari, P.IVA. Tutti in `data/`. Disdetta: "avvisami almeno 24 ore prima" (deciso).
+Pagamenti: per scelta **nessuna informazione** sul sito (ci si organizza su WhatsApp); un test lo verifica.
 
 ---
+
+### 8.7 Disponibilità della settimana
+
+Una riga onesta vicino alle prime CTA, in **`data/disponibilita.json`**:
+
+```json
+{ "testo": "Questa settimana: posti liberi giovedì e sabato", "attiva": true, "scadenza": "2026-12-27" }
+```
+
+- `attiva: false` la spegne; `scadenza` (AAAA-MM-GG, giorno incluso, fuso di Roma) la fa sparire dal giorno dopo.
+  Senza `scadenza` resta finché è attiva. Una data scritta male ferma la build.
+- **Si valuta al momento del build**: il sito è statico. Dopo la scadenza la riga sparisce solo con un
+  **nuovo deploy** (su Vercel: *Redeploy*, o un commit qualsiasi). Cambiare il testo richiede comunque un deploy.
+- Niente conti alla rovescia o "ultimi posti" inventati: scrivi solo ciò che è vero.
+
+### 8.8 Scegli in 3 tocchi
+
+Il percorso "Cosa ti serve?" sotto la hero sta in **`data/scelta.json`**. Ogni scelta in `options` ha
+`result` (l'`id` di un massaggio o di una ceretta di `data/listino.json`) **oppure** `followUp`, un secondo
+livello con almeno due `choices` (es. "Per lei" / "Per lui"), ognuna con il suo `result`.
+Nome, prezzo e durata arrivano dal listino: si aggiornano da soli. Un `id` che non esiste ferma la build.
+`labels.book` è il testo del bottone WhatsApp e supporta `{service}`. Il `data-service` del bottone è l'id del
+massaggio oppure `ceretta`, come nelle sezioni del listino.
 
 ## 9. Deploy
 
@@ -501,6 +602,46 @@ delle clienti. Pubblicare recensioni inventate è una pratica commerciale scorre
 1. Carica il progetto su GitHub, GitLab o Bitbucket e importalo su [vercel.com/new](https://vercel.com/new).
 2. In **Settings → Environment Variables** aggiungi `NEXT_PUBLIC_WHATSAPP_NUMBER` e `NEXT_PUBLIC_SITE_URL`.
 3. Deploy, poi collega il dominio da **Settings → Domains**.
+4. Attiva **Analytics → Web Analytics** nel progetto (il componente `<Analytics />` è già nel layout; senza attivazione i dati non arrivano).
+
+### Branch, versioni e ambienti
+
+| Branch | Ruolo | Su Vercel |
+|---|---|---|
+| `develop` | Linea di sviluppo: ogni lavoro arriva qui con una PR | Deploy di anteprima (URL `…-git-develop-…vercel.app`) per provare prima del rilascio |
+| `main` | Produzione: riceve solo i rilasci | Deploy di produzione su `https://damiri.vercel.app` |
+
+- Ogni issue e PR ha una **milestone** (= prossima versione) e un'etichetta `semver:major|minor|patch`.
+- **Rilascio**: PR `develop → main` che alza `version` in `package.json` (es. `1.0.0`); dopo il merge,
+  tag `vX.Y.Z` e release in bozza con note generate dai titoli delle PR (raggruppate da `.github/release.yml`).
+- Il numero di versione cambia solo nella PR di rilascio, mai nelle PR di lavoro.
+
+### SEO tecnica e analytics
+
+| File | Cosa genera |
+|---|---|
+| `app/robots.ts` | `/robots.txt`: tutto indicizzabile, con link alla sitemap |
+| `app/sitemap.ts` | `/sitemap.xml`: la sola home (sito one-page), data dell'ultimo deploy |
+| `app/opengraph-image.tsx` | Immagine social 1200 × 630 "Da Miri — Massaggi e cerette" (`og:image` e `twitter:image`) |
+| `components/analytics/whatsapp-tracking.tsx` | Evento Vercel Analytics `whatsapp_click` con proprietà `service` |
+
+Tutti gli URL assoluti partono da `site.url` (`NEXT_PUBLIC_SITE_URL` o `data/site.json`).
+
+**Decisione (2026-12-19): l'URL pubblico sta in due posti.** `data/site.json` → `url` vale
+`https://damiri.vercel.app`, così ogni build (anche `npm run build && npm run start` in locale) produce
+canonical, sitemap e `og:image` corretti; su Vercel `NEXT_PUBLIC_SITE_URL` vale lo stesso indirizzo
+e prevale sul JSON, così si cambia dominio senza toccare il codice. Scartato: solo variabile d'ambiente
+(le build locali puntavano a `localhost`) e solo JSON (cambiare dominio richiederebbe un commit).
+Quando si collega un dominio proprio, aggiornare **entrambi** con lo stesso valore.
+
+**Evento WhatsApp**: un solo listener delegato intercetta i clic sui link `wa.me` / `api.whatsapp.com`
+e invia `service` = attributo `data-service` del link, oppure `generale` se manca. Per tracciare un
+nuovo bottone basta aggiungere `data-service="Nome servizio"` al link. Gli eventi personalizzati
+potrebbero non essere inclusi in ogni piano Vercel: controlla in **Analytics → Events** dopo il primo clic.
+
+**Cookie**: Vercel Web Analytics non usa cookie di terze parti e identifica i visitatori con un hash
+della richiesta scartato dopo 24 ore (fonte: [Privacy and Compliance](https://vercel.com/docs/analytics/privacy-policy),
+letta il 2026-12-19). Per questo non è stato aggiunto un banner cookie; basta citarlo nella privacy policy.
 
 Ogni modifica ai JSON pubblicata sul repository genera un nuovo deploy.
 
@@ -516,15 +657,17 @@ npm run start
 ## 10. Checklist prima del lancio
 
 - [ ] `NEXT_PUBLIC_WHATSAPP_NUMBER` impostato e link testato da smartphone
-- [ ] `NEXT_PUBLIC_SITE_URL` con il dominio definitivo
-- [ ] Zona, città, orari e **P.IVA** reali in `data/site.json`
+- [ ] `NEXT_PUBLIC_SITE_URL` su Vercel e `url` in `data/site.json` con lo stesso dominio definitivo
+- [ ] Orari e **P.IVA** reali in `data/site.json`
+- [ ] Risposta rapida con l'indirizzo configurata su WhatsApp Business (§7.5)
 - [ ] Foto reali in `data/images.json`, con il **ritratto di Miriana** in `portrait`
 - [ ] Recensioni **reali** in `data/testimonials.json`
-- [ ] Prezzi e durate verificati in `data/services.json`
-- [ ] Testi dei vantaggi conformi alle procedure effettive (autoclave, monouso…)
-- [ ] Privacy policy (e cookie policy, se aggiungi analytics) con link nel footer
-- [ ] Favicon (`app/icon.png`) e immagine social (`app/opengraph-image.jpg`, 1200 × 630)
-- [ ] `npm run build` senza errori
+- [ ] Prezzi e durate verificati in `data/listino.json`, FAQ in `data/steps.json`
+- [ ] Testi dei vantaggi conformi alle procedure effettive (cera monouso, bassa temperatura…)
+- [ ] Privacy policy con link nel footer (citare Vercel Web Analytics, senza cookie)
+- [ ] Web Analytics attivato nel progetto Vercel
+- [ ] Favicon (`app/icon.png`); l'immagine social è generata da `app/opengraph-image.tsx`
+- [ ] `bun run lint && bun run build && bun test && bun run e2e` senza errori
 
 ---
 
@@ -554,7 +697,7 @@ Autorizza il dominio in `next.config.ts` (§6.4) e riavvia il server.
 **Il numero WhatsApp non si aggiorna in produzione**
 Le variabili `NEXT_PUBLIC_*` si leggono a build time: rifai il deploy.
 
-**Glitter e riflessi non si vedono**
+**I riflessi non si vedono**
 Sono effetti di hover: non compaiono su touch screen né con "Riduci movimento" attivo, per scelta.
 
 ## Git hooks

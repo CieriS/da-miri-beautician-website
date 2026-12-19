@@ -9,48 +9,50 @@ interface Illustration {
   paths: string[];
 }
 
-/* Illustrazioni line-art del mestiere, disegnate a mano in SVG. */
+/* Illustrazioni line-art a tema relax, disegnate a mano in SVG. Sempre decorative (`aria-hidden`). */
+const leaf: Illustration = {
+  /** Foglia con nervatura centrale, venature e un piccolo stelo. */
+  viewBox: "0 0 120 160",
+  strokeWidth: 1.8,
+  paths: [
+    "M60 148C26 120 18 74 34 42C42 26 52 16 60 10C68 16 78 26 86 42C102 74 94 120 60 148z",
+    "M60 156V24",
+    "M60 64L40 48M60 88L34 70M60 112L40 98",
+    "M60 64L80 48M60 88L86 70M60 112L80 98",
+  ],
+};
+
+const oil: Illustration = {
+  /** Goccia d'olio che cade su una superficie, con riflesso e piccole onde. */
+  viewBox: "0 0 120 170",
+  strokeWidth: 1.8,
+  paths: [
+    "M60 12C46 40 30 60 30 86c0 18 13 32 30 32s30-14 30-32c0-26-16-46-30-74z",
+    "M44 84c0 10 6 18 14 20",
+    "M60 132v6",
+    "M28 150c10-6 22-6 32 0s22 6 32 0",
+    "M16 162c14-5 30-5 44 0s30 5 44 0",
+  ],
+};
+
+const stones: Illustration = {
+  /** Pietre impilate in equilibrio, con una fogliolina accanto. */
+  viewBox: "0 0 200 120",
+  strokeWidth: 1.6,
+  paths: [
+    "M44 112c-18 0-30-6-30-16s16-18 46-18 50 6 50 16-14 18-36 18z",
+    "M48 76c-6-10 4-20 22-20s32 6 30 16c-2 6-14 8-28 8s-20 0-24-4z",
+    "M58 54c-2-8 6-14 16-14s18 4 16 12c-1 4-8 6-16 6s-14 0-16-4z",
+    "M150 112c0-26 10-44 24-54",
+    "M174 58c4 12-2 26-16 32c-4-12 2-26 16-32z",
+    "M6 116h188",
+  ],
+};
+
 const illustrations = {
-  /** Flacone di smalto con tappo rigato, livello del liquido e riflesso. */
-  polish: {
-    viewBox: "0 0 120 200",
-    strokeWidth: 2.2,
-    paths: [
-      "M50 80v10c-20 3-32 14-32 34v44c0 16 10 24 26 24h32c16 0 26-8 26-24v-44c0-20-12-31-32-34V80",
-      "M46 80V22c0-8 6-14 14-14s14 6 14 14v58",
-      "M40 80h40",
-      "M26 136c14-6 28 6 44 0s22-2 24 0",
-      "M30 122c-2 10-2 24 0 36",
-      "M56 18v56M64 18v56",
-      "M104 26v14M97 33h14",
-    ],
-  },
-  /** Lima per unghie a doppia grana con il gesto della limatura. */
-  file: {
-    viewBox: "0 -10 220 90",
-    strokeWidth: 1.6,
-    transform: "rotate(-8 110 35)",
-    paths: [
-      "M18 35c0-9 7-15 17-15h150c10 0 17 6 17 15s-7 15-17 15H35c-10 0-17-6-17-15z",
-      "M120 20v30",
-      "M40 31h6M54 39h6M66 31h6M80 39h6M94 31h6M106 39h4",
-      "M132 35h4M144 35h4M156 35h4M168 35h4M180 35h4",
-      "M150 6c14-6 30-6 44 0M162 64c10 4 22 4 32 0",
-    ],
-  },
-  /** Tre unghie a mandorla con cuticola, riflesso e scintille. */
-  nails: {
-    viewBox: "0 0 180 110",
-    strokeWidth: 1.6,
-    paths: [
-      "M25 94C25 62 31 40 40 34C49 40 55 62 55 94",
-      "M75 74C75 42 81 20 90 14C99 20 105 42 105 74",
-      "M125 90C125 58 131 36 140 30C149 36 155 58 155 90",
-      "M29 88Q40 80 51 88M79 68Q90 60 101 68M129 84Q140 76 151 84",
-      "M34 54c-2 8-2 16-1 22M84 34c-2 8-2 16-1 22M134 50c-2 8-2 16-1 22",
-      "M168 8v14M161 15h14M12 22v8M8 26h8",
-    ],
-  },
+  leaf,
+  oil,
+  stones,
 } satisfies Record<string, Illustration>;
 
 export type IllustrationName = keyof typeof illustrations;

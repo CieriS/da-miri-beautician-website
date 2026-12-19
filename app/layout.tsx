@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Playfair_Display } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { WhatsAppTracking } from "@/components/analytics/whatsapp-tracking";
 import { Providers } from "@/components/providers/providers";
 import { site } from "@/lib/content";
 import "./globals.css";
@@ -65,6 +67,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-dvh">
         <Providers>{children}</Providers>
+        <WhatsAppTracking />
+        <Analytics />
       </body>
     </html>
   );

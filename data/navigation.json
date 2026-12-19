@@ -1,12 +1,12 @@
 {
   "links": [
     { "label": "Studio", "href": "#studio" },
-    { "label": "Trattamenti", "href": "#servizi" },
-    { "label": "Lavori", "href": "#lavori" },
-    { "label": "Recensioni", "href": "#recensioni" },
+    { "label": "Massaggi", "href": "#massaggi" },
+    { "label": "Cerette", "href": "#cerette" },
+    { "label": "Come funziona", "href": "#come-funziona" },
     { "label": "Contatti", "href": "#contatti" }
   ],
-  "bookingLabel": "Prenota ora",
+  "bookingLabel": "Prenota",
   "mobileBookingLabel": "Prenota su WhatsApp",
   "labels": {
     "home": "{brand} — torna all'inizio",

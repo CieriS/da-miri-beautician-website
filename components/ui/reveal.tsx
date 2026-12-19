@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  *   dell'idratazione tutti i contenuti sono visibili.
  * - Dopo l'idratazione vengono nascosti solo i blocchi ancora fuori schermo, che si
  *   rivelano all'ingresso nel viewport. Gli stili sono in app/globals.css
- *   (`[data-reveal]`, `[data-reveal-item]`, `.brush-accent`, `.draw-path`).
+ *   (`[data-reveal]`, `[data-reveal-item]`, `[data-reveal-mask]`, `.stroke-accent`, `.draw-path`).
  */
 
 function isInViewport(node: HTMLElement): boolean {
@@ -21,8 +21,9 @@ function isInViewport(node: HTMLElement): boolean {
 export function attachReveal(node: HTMLElement | null): (() => void) | undefined {
   if (!node || node.dataset.reveal === "visible") return undefined;
 
+  // Un indice già impostato dal componente (es. righe del listino, per gruppo) vince.
   node.querySelectorAll<HTMLElement>("[data-reveal-item]").forEach((item, index) => {
-    item.style.setProperty("--reveal-i", String(index));
+    if (!item.style.getPropertyValue("--reveal-i")) item.style.setProperty("--reveal-i", String(index));
   });
 
   if (isInViewport(node) || !("IntersectionObserver" in window)) {
@@ -94,6 +95,18 @@ export function FadeUp({ children, className }: { children: ReactNode; className
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div ref={attachReveal} className={className}>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Immagine rivelata da una maschera che si apre dal basso (`clip-path: inset(... round)`)
+ * con una lieve dissolvenza del bordo, al posto del fade-up.
+ */
+export function MaskReveal({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div ref={attachReveal} data-reveal-mask="" className={className}>
       {children}
     </div>
   );

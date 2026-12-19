@@ -23,3 +23,29 @@ export function interpolate(template: string, values: Record<string, string | nu
     return String(values[key]);
   });
 }
+
+/**
+ * Valida e formatta il prezzo di una voce di listino.
+ * Prezzi fissi per scelta (il sito deve togliere il dubbio "quanto spendo?"):
+ * `priceFrom` solo per voci variabili, mai insieme a `price`.
+ */
+export function resolvePrice(
+  data: { price?: number; priceFrom?: number },
+  owner: string,
+): { value: number; isFrom: boolean; label: string } {
+  const hasPrice = data.price !== undefined;
+  const hasFrom = data.priceFrom !== undefined;
+  if (hasPrice === hasFrom) {
+    throw new Error(`[data] "${owner}": indica "price" (fisso) oppure "priceFrom" (variabile), non entrambi né nessuno.`);
+  }
+  const value = (hasPrice ? data.price : data.priceFrom) as number;
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`[data] "${owner}": prezzo non valido (${value}), usa un numero maggiore di zero.`);
+  }
+  return { value, isFrom: hasFrom, label: formatPrice(value) };
+}
+
+/** Testo del prezzo da mostrare: "45 €" o, per i prezzi variabili, "da 30 €". */
+export function priceText(price: { isFrom: boolean; label: string }, fromShort: string): string {
+  return price.isFrom ? `${fromShort} ${price.label}` : price.label;
+}

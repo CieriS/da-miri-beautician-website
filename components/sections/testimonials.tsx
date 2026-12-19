@@ -11,7 +11,7 @@ export function Testimonials({ content }: { content: TestimonialsContent }) {
   const { intro, carouselLabel, items } = content;
 
   return (
-    <section id="recensioni" className="border-y border-border bg-surface py-20 sm:py-28 lg:py-44">
+    <section id="recensioni" className="py-20 sm:py-28 lg:py-44">
       {/* grid-cols-1 = minmax(0, 1fr): impedisce al carosello di allargare la colonna su mobile. */}
       <Container className="grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-16">
         <div className="min-w-0 lg:col-span-4">
@@ -37,7 +37,7 @@ export function Testimonials({ content }: { content: TestimonialsContent }) {
                 )}
               >
                 <HoverCard className="flex w-full">
-                  <figure className="flex w-full flex-col rounded-3xl border border-border bg-background p-6 transition-colors duration-700 ease-soft hover:border-accent/60 sm:p-9">
+                  <figure className="flex w-full flex-col rounded-3xl border border-border bg-surface p-6 transition-colors duration-700 ease-soft hover:border-accent/60 sm:p-9">
                     <div className="flex items-center justify-between">
                       <div role="img" aria-label={testimonial.ratingLabel} className="flex gap-1 text-accent">
                         {Array.from({ length: testimonial.rating }, (_, star) => (

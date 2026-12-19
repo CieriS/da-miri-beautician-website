@@ -2,8 +2,9 @@
 
 import { MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import type { LinkItem } from "@/lib/types";
+import { scheduleIdleOnce } from "@/lib/motion";
+import { BookingButton } from "@/components/sections/booking-button";
+import type { BookingLink } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /*
@@ -11,8 +12,12 @@ import { cn } from "@/lib/utils";
  * Compare dopo aver superato le CTA della hero (`[data-booking-bar="after"]`) e si
  * ritira quando è visibile la sezione contatti (`[data-booking-bar="hide"]`), che ha
  * già la sua CTA. Rispetta l'area sicura in basso dell'iPhone.
+ * Dopo ~20 s visibile senza interazioni pulsa una sola volta (`.booking-nudge`), mai in
+ * loop; con "Riduci movimento" la classe c'è ma l'animazione no.
  */
-export function MobileBookingBar({ booking }: { booking: LinkItem }) {
+
+const NUDGE_AFTER_MS = 20_000;
+export function MobileBookingBar({ booking }: { booking: BookingLink }) {
   const [pastHero, setPastHero] = useState(false);
   const [nearContact, setNearContact] = useState(false);
 
@@ -41,6 +46,12 @@ export function MobileBookingBar({ booking }: { booking: LinkItem }) {
   }, []);
 
   const visible = pastHero && !nearContact;
+  const [nudged, setNudged] = useState(false);
+
+  useEffect(() => {
+    if (!visible || nudged) return;
+    return scheduleIdleOnce({ delay: NUDGE_AFTER_MS, target: window, onIdle: () => setNudged(true) });
+  }, [visible, nudged]);
 
   return (
     <div
@@ -50,16 +61,9 @@ export function MobileBookingBar({ booking }: { booking: LinkItem }) {
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0",
       )}
     >
-      <Button
-        href={booking.href}
-        external
-        glitter="ambient"
-        size="lg"
-        className="w-full"
-        icon={<MessageCircle />}
-      >
-        {booking.label}
-      </Button>
+      <div className={cn(nudged && "booking-nudge")}>
+        <BookingButton link={booking} size="lg" className="w-full" icon={<MessageCircle />} magnetic={false} />
+      </div>
     </div>
   );
 }

@@ -11,13 +11,13 @@ interface GradedImageProps {
   imageClassName?: string;
   /** Per l'immagine LCP (hero): caricamento immediato ad alta priorità. */
   eager?: boolean;
-  /** In hover: rimuove il color grading, zoom lieve e riflesso "top coat". */
+  /** In hover: rimuove il color grading, zoom lieve e riflesso leggero. */
   interactive?: boolean;
 }
 
 /**
  * Immagine con color grading coerente col tema (vedi `.graded-image`,
- * `.graded-overlay` e `.gloss-sweep` in `app/globals.css`).
+ * `.graded-overlay` e `.sheen-sweep` in `app/globals.css`).
  */
 export function GradedImage({
   image,
@@ -45,7 +45,7 @@ export function GradedImage({
         data-interactive={interactive}
         className="graded-overlay pointer-events-none absolute inset-0"
       />
-      {interactive ? <span aria-hidden className="gloss-sweep" /> : null}
+      {interactive ? <span aria-hidden className="sheen-sweep" /> : null}
     </div>
   );
 }

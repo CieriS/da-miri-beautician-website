@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Build output of nested checkouts (e.g. git worktrees inside the repo).
+    "**/.next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
