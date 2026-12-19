@@ -20,8 +20,17 @@ export function isWhatsAppHref(href: string | null | undefined): boolean {
   }
 }
 
-/** Service name for the event: trimmed `data-service`, or the fallback. */
-export function serviceFromLink(link: { href: string; dataset: { service?: string } }): string {
-  const service = link.dataset.service?.trim();
+interface ServiceCarrier {
+  dataset: { service?: string };
+}
+
+/**
+ * Service name for the event: trimmed `data-service` of the link or of its nearest
+ * ancestor (sections may put it on a wrapper), or the fallback.
+ */
+export function serviceFromLink(
+  link: ServiceCarrier & { href: string; closest(selector: string): ServiceCarrier | null },
+): string {
+  const service = link.closest("[data-service]")?.dataset.service?.trim();
   return service ? service.slice(0, MAX_LENGTH) : FALLBACK_SERVICE;
 }
