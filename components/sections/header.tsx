@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { BookingButton } from "@/components/sections/booking-button";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -66,9 +66,7 @@ export function Header({ content }: { content: NavigationContent }) {
           <ThemeToggle label={labels.themeToggle} />
           {/* Su mobile la prenotazione vive nella barra fissa in basso e nel menu. */}
           <div className="hidden md:block">
-            <Button href={booking.href} external glitter size="sm" icon={<ArrowUpRight />}>
-              {booking.label}
-            </Button>
+            <BookingButton link={booking} size="sm" icon={<ArrowUpRight />} />
           </div>
           <button
             type="button"
@@ -125,16 +123,7 @@ export function Header({ content }: { content: NavigationContent }) {
                 className="menu-rise mt-auto pt-10 pb-[max(env(safe-area-inset-bottom),1.5rem)]"
                 style={cssVars({ "--i": links.length })}
               >
-                <Button
-                  href={mobileBooking.href}
-                  external
-                  glitter="ambient"
-                  size="lg"
-                  className="w-full"
-                  icon={<MessageCircle />}
-                >
-                  {mobileBooking.label}
-                </Button>
+                <BookingButton link={mobileBooking} size="lg" className="w-full" icon={<MessageCircle />} />
               </div>
             </Container>
           </motion.div>

@@ -2,19 +2,20 @@
   "brand": "Da Miri",
   "logo": { "text": "Da", "accent": "Miri" },
   "owner": "Miriana Rossetti",
-  "role": "Onicotecnica & Estetista",
+  "role": "Estetista",
   "url": "http://localhost:3000",
   "locale": "it_IT",
   "seo": {
-    "title": "Da Miri — Manicure e onicotecnica in studio privato",
-    "description": "Da Miri è l'home studio di onicotecnica di Miriana Rossetti: manicure russa, ricostruzione gel, semipermanente rinforzato e nail art personalizzata. Una cliente alla volta, solo su appuntamento.",
+    "title": "Da Miri — Massaggi e cerette in studio privato",
+    "description": "Massaggi rilassanti e cerette delicate da Miriana Rossetti. Una persona alla volta, prezzi chiari, prenotazione su WhatsApp.",
     "keywords": [
-      "onicotecnica",
-      "manicure russa",
-      "ricostruzione unghie gel",
-      "semipermanente rinforzato",
-      "nail art",
-      "home studio unghie",
+      "massaggio rilassante",
+      "massaggio decontratturante",
+      "massaggio drenante",
+      "ceretta",
+      "ceretta uomo",
+      "epilazione",
+      "studio privato",
       "Da Miri",
       "Miriana Rossetti"
     ]
@@ -22,18 +23,12 @@
   "whatsapp": {
     "number": "390000000000",
     "messages": {
-      "default": "Ciao Miriana! Ho visto il sito di Da Miri e vorrei prenotare un appuntamento.",
-      "service": "Ciao Miriana! Vorrei prenotare un appuntamento per: {service}. Quando hai disponibilità?",
-      "look": "Ciao Miriana! Ho visto il lavoro \"{look}\" nella galleria e vorrei qualcosa di simile.",
-      "advice": "Ciao Miriana! Vorrei un consiglio su quale trattamento scegliere per le mie unghie."
+      "default": "Ciao Miriana! Vorrei prenotare un trattamento.",
+      "service": "Ciao Miriana! Vorrei prenotare: {service}. Quando hai disponibilità?",
+      "advice": "Ciao Miriana! Vorrei un consiglio su quale trattamento scegliere."
     }
   },
-  "location": {
-    "area": "Zona Centro",
-    "city": "Città",
-    "countryCode": "IT",
-    "note": "Studio privato: l'indirizzo esatto ti viene inviato alla conferma dell'appuntamento."
-  },
+  "countryCode": "IT",
   "hours": [
     { "days": "Lunedì — Venerdì", "time": "9:30 — 19:30" },
     { "days": "Sabato", "time": "9:30 — 14:00" },

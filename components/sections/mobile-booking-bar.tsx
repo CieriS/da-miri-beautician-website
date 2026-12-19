@@ -2,8 +2,8 @@
 
 import { MessageCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import type { LinkItem } from "@/lib/types";
+import { BookingButton } from "@/components/sections/booking-button";
+import type { BookingLink } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /*
@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * ritira quando è visibile la sezione contatti (`[data-booking-bar="hide"]`), che ha
  * già la sua CTA. Rispetta l'area sicura in basso dell'iPhone.
  */
-export function MobileBookingBar({ booking }: { booking: LinkItem }) {
+export function MobileBookingBar({ booking }: { booking: BookingLink }) {
   const [pastHero, setPastHero] = useState(false);
   const [nearContact, setNearContact] = useState(false);
 
@@ -50,16 +50,7 @@ export function MobileBookingBar({ booking }: { booking: LinkItem }) {
         visible ? "translate-y-0 opacity-100" : "translate-y-full opacity-0",
       )}
     >
-      <Button
-        href={booking.href}
-        external
-        glitter="ambient"
-        size="lg"
-        className="w-full"
-        icon={<MessageCircle />}
-      >
-        {booking.label}
-      </Button>
+      <BookingButton link={booking} size="lg" className="w-full" icon={<MessageCircle />} />
     </div>
   );
 }

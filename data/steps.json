@@ -1,0 +1,60 @@
+{
+  "intro": {
+    "index": "04",
+    "eyebrow": "Come funziona",
+    "title": { "text": "Tre passi,", "accent": "zero pensieri." },
+    "description": "Niente moduli né app da scaricare: basta un messaggio."
+  },
+  "steps": [
+    {
+      "id": "scrivi",
+      "title": "Scrivimi su WhatsApp",
+      "text": "Dimmi il trattamento e i giorni che preferisci: il messaggio è già pronto."
+    },
+    {
+      "id": "conferma",
+      "title": "Ricevi conferma e indirizzo",
+      "text": "Ti rispondo con l'orario e i dettagli per arrivare allo studio."
+    },
+    {
+      "id": "rilassati",
+      "title": "Rilassati",
+      "text": "Arriva cinque minuti prima: al resto penso io."
+    }
+  ],
+  "faq": {
+    "title": "Domande frequenti",
+    "items": [
+      {
+        "id": "lunghezza-pelo",
+        "question": "Quanto deve essere lungo il pelo per la ceretta?",
+        "answer": "Circa mezzo centimetro, cioè due o tre settimane di ricrescita dopo l'ultima ceretta o rasatura. Più corto, la cera non lo prende bene."
+      },
+      {
+        "id": "ceretta-uomo",
+        "question": "Fai la ceretta anche agli uomini?",
+        "answer": "Sì: schiena, petto, spalle, gambe e ascelle. Trovi i prezzi nel listino uomo."
+      },
+      {
+        "id": "cosa-portare",
+        "question": "Cosa devo portare per il massaggio?",
+        "answer": "Niente: asciugamani, telo e olio sono in studio. Ti consiglio solo di non mangiare pesante nell'ora prima."
+      },
+      {
+        "id": "dove",
+        "question": "Dove si trova lo studio?",
+        "answer": "È uno studio privato: per riservatezza l'indirizzo non è sul sito, te lo mando su WhatsApp insieme alla conferma dell'appuntamento."
+      },
+      {
+        "id": "disdetta",
+        "question": "Posso spostare o disdire l'appuntamento?",
+        "answer": "Certo: scrivimi almeno 24 ore prima, così posso offrire l'orario a qualcun altro."
+      },
+      {
+        "id": "pagamento",
+        "question": "Come si paga?",
+        "answer": "In studio, alla fine del trattamento, in contanti o con carta."
+      }
+    ]
+  }
+}

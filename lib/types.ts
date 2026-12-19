@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 
 /* ═══════════════════════════ Primitive condivise ═══════════════════════════ */
 
-/** Titolo con una parte in evidenza (corsivo serif + pennellata di smalto). */
+/** Titolo con una parte in evidenza (corsivo serif). */
 export interface RichText {
   text: string;
   accent?: string;
@@ -56,9 +56,10 @@ export interface SiteData {
   whatsapp: {
     /** Formato internazionale, solo cifre. Sovrascrivibile con NEXT_PUBLIC_WHATSAPP_NUMBER. */
     number: string;
-    messages: { default: string; service: string; look: string; advice: string };
+    messages: { default: string; service: string; advice: string };
   };
-  location: { area: string; city: string; countryCode: string; note: string };
+  /** ISO 3166-1 alpha-2. Unico dato di posizione pubblicato (JSON-LD): niente città, zona o indirizzo. */
+  countryCode: string;
   hours: OpeningHours[];
   instagramUrl: string | null;
   vatNumber: string;
@@ -107,49 +108,86 @@ export interface BenefitsData {
   items: BenefitItemData[];
 }
 
-export interface ServiceItemData {
+/**
+ * Prezzo in euro: `price` se fisso (la regola), `priceFrom` solo per le voci che
+ * variano davvero. Esattamente uno dei due, verificato in lib/content.ts.
+ */
+export interface PriceData {
+  price?: number;
+  priceFrom?: number;
+}
+
+export interface MassageVariantData extends PriceData {
+  duration: string;
+}
+
+export interface MassageItemData {
   id: string;
   name: string;
   tagline: string;
   description: string;
-  duration: string;
-  /** Prezzo di partenza in euro. */
-  priceFrom: number;
-  priceNote?: string;
+  /** Almeno una durata; la prima è quella mostrata in evidenza. */
+  variants: MassageVariantData[];
   /** Massimo 3 voci brevi (~30 caratteri) per restare nella card. */
   details: string[];
 }
 
+export interface WaxItemData extends PriceData {
+  id: string;
+  name: string;
+  note?: string;
+}
+
+export interface WaxGroupData {
+  id: string;
+  title: string;
+  /** Gruppo messo in evidenza (es. pacchetti). */
+  highlight?: boolean;
+  items: WaxItemData[];
+}
+
 export interface ServicesData {
-  intro: SectionIntro;
   labels: {
     priceFrom: string;
     priceFromShort: string;
+    treatment: string;
+    price: string;
+    duration: string;
     book: string;
     /** Supporta il segnaposto {service}. */
     bookService: string;
     includes: string;
+    /** Testo per screen reader sui link esterni a WhatsApp. */
+    whatsappHint: string;
+  };
+  massages: { intro: SectionIntro; items: MassageItemData[] };
+  waxing: {
+    intro: SectionIntro;
+    groups: WaxGroupData[];
+    /** Inserito in `messages.service` al posto di {service}. */
+    bookingService: string;
+    bookingCta: string;
   };
   footnote: string;
   adviceCta: string;
-  items: ServiceItemData[];
 }
 
-export interface GalleryItemData {
+export interface StepData {
   id: string;
   title: string;
-  technique: string;
-  image: string;
+  text: string;
 }
 
-export interface GalleryData {
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface StepsData {
   intro: SectionIntro;
-  lookCta: string;
-  lookAriaLabel: string;
-  carouselLabel: string;
-  /** Supporta {index} e {total}. */
-  slideLabel: string;
-  items: GalleryItemData[];
+  steps: StepData[];
+  faq: { title: string; items: FaqItem[] };
 }
 
 export interface TestimonialItemData {
@@ -175,9 +213,9 @@ export interface ContactData {
   intro: SectionIntro;
   primaryCta: string;
   hours: { title: string; headline: string };
-  address: { title: string; headline: string };
+  /** Sostituisce l'indirizzo: spiega che arriva su WhatsApp alla conferma. */
+  privacy: { title: string; headline: string; text: string };
   quickContact: { title: string; text: string; cta: string };
-  map: { ariaLabel: string; title: string; caption: string; badge: string };
   footer: { copyright: string; backToTop: string; instagram: string; navLabel: string };
 }
 
@@ -185,12 +223,21 @@ export type ImagesData = Record<string, ImageAsset>;
 
 /* ════════════ Contenuti risolti, pronti per i componenti (output) ═══════════ */
 
+/**
+ * Link a WhatsApp con il tipo di richiesta. `service` finisce nell'attributo
+ * `data-service` del link: è il punto unico letto dall'evento analytics.
+ * Valori: id del massaggio, "ceretta", "consiglio", "generale".
+ */
+export interface BookingLink extends LinkItem {
+  service: string;
+}
+
 export interface NavigationContent {
   links: LinkItem[];
   labels: NavigationData["labels"];
   logo: LogoContent;
-  booking: LinkItem;
-  mobileBooking: LinkItem;
+  booking: BookingLink;
+  mobileBooking: BookingLink;
 }
 
 export interface HeroContent extends Omit<HeroData, "image" | "portrait"> {
@@ -209,34 +256,56 @@ export interface BenefitsContent {
   items: Benefit[];
 }
 
-export interface Service extends ServiceItemData {
-  priceLabel: string;
-  bookingHref: string;
-  bookingLabel: string;
+export interface Price {
+  value: number;
+  /** true se il prezzo è "a partire da". */
+  isFrom: boolean;
+  /** Es. "45 €" (senza "da": il prefisso lo mette il componente, con l'etichetta giusta). */
+  label: string;
 }
 
-export interface ServicesContent {
+export interface MassageVariant {
+  duration: string;
+  price: Price;
+}
+
+export interface Massage extends Omit<MassageItemData, "variants"> {
+  variants: MassageVariant[];
+  booking: BookingLink;
+}
+
+export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom"> {
+  price: Price;
+}
+
+export interface WaxGroup extends Omit<WaxGroupData, "items"> {
+  highlight: boolean;
+  items: WaxItem[];
+}
+
+export interface MassagesContent {
   intro: SectionIntro;
   labels: ServicesData["labels"];
   footnote: string;
-  advice: LinkItem;
-  items: Service[];
+  advice: BookingLink;
+  items: Massage[];
 }
 
-export interface GalleryItem {
-  id: string;
-  title: string;
-  technique: string;
-  image: ImageAsset;
-  look: LinkItem & { ariaLabel: string };
-  slideLabel: string;
-}
-
-export interface GalleryContent {
+export interface WaxingContent {
   intro: SectionIntro;
-  carouselLabel: string;
-  items: GalleryItem[];
+  labels: ServicesData["labels"];
+  groups: WaxGroup[];
+  booking: BookingLink;
 }
+
+/** Voce di listino per i dati strutturati. */
+export interface Offer {
+  name: string;
+  description?: string;
+  price: Price;
+}
+
+export type StepsContent = StepsData;
 
 export interface Testimonial extends TestimonialItemData {
   ratingLabel: string;
@@ -251,11 +320,10 @@ export interface TestimonialsContent {
 
 export interface ContactContent {
   intro: SectionIntro;
-  booking: LinkItem;
+  booking: BookingLink;
   hours: { title: string; headline: string; slots: OpeningHours[] };
-  address: { title: string; headline: string; note: string };
-  quickContact: { title: string; text: string; cta: LinkItem };
-  map: { ariaLabel: string; title: string; caption: string; badge: string };
+  privacy: ContactData["privacy"];
+  quickContact: { title: string; text: string; cta: BookingLink };
   footer: {
     logo: LogoContent;
     copyright: string;

@@ -1,20 +1,20 @@
 {
-  "eyebrow": "Home studio di onicotecnica",
+  "eyebrow": "Massaggi e cerette in studio privato",
   "title": {
-    "text": "L'Arte della Manicure,",
-    "accent": "nel Tuo Spazio Privato."
+    "text": "Il tuo tempo,",
+    "accent": "solo per te."
   },
-  "subtitle": "Precisione tecnica ed estetica sartoriale in un ambiente esclusivo, pensato solo per te. Dimentica l'attesa dei saloni affollati.",
-  "primaryCta": { "label": "Scopri i trattamenti", "href": "#servizi" },
-  "secondaryCta": { "label": "Vedi i lavori", "href": "#lavori" },
+  "subtitle": "Massaggi rilassanti e cerette delicate, una persona alla volta. Prezzi chiari, prenoti con un messaggio.",
+  "primaryCta": { "label": "Vedi trattamenti e prezzi", "href": "#massaggi" },
+  "secondaryCta": { "label": "Come funziona", "href": "#come-funziona" },
   "facts": [
-    { "label": "Per volta", "value": "1 cliente" },
-    { "label": "Strumenti", "value": "Sterilizzati" },
+    { "label": "Per volta", "value": "1 persona" },
+    { "label": "Listino", "value": "Prezzi chiari" },
     { "label": "Accesso", "value": "Su appuntamento" }
   ],
   "image": "hero",
   "portrait": {
     "image": "portrait",
-    "caption": "Fondatrice di {brand}"
+    "caption": "Estetista, fondatrice di {brand}"
   }
 }

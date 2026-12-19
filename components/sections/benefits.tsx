@@ -1,4 +1,3 @@
-import { LineArt } from "@/components/illustrations/line-art";
 import { Container } from "@/components/ui/container";
 import { GradedImage } from "@/components/ui/graded-image";
 import { FadeUp, Stagger, StaggerItem } from "@/components/ui/reveal";
@@ -31,7 +30,6 @@ export function Benefits({ content }: { content: BenefitsContent }) {
           <SectionHeading
             intro={intro}
             layout="stacked"
-            ornament={<LineArt name="file" className="w-32 lg:w-48" />}
           />
 
           <Stagger as="ul" className="mt-10 border-t border-border lg:mt-20">

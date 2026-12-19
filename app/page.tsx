@@ -1,24 +1,27 @@
 import { Benefits } from "@/components/sections/benefits";
 import { Contact } from "@/components/sections/contact";
-import { Gallery } from "@/components/sections/gallery";
 import { Header } from "@/components/sections/header";
 import { Hero } from "@/components/sections/hero";
+import { HowItWorks } from "@/components/sections/how-it-works";
 import { MobileBookingBar } from "@/components/sections/mobile-booking-bar";
 import { Services } from "@/components/sections/services";
 import { Testimonials } from "@/components/sections/testimonials";
+import { Waxing } from "@/components/sections/waxing";
 import {
   benefits,
   contact,
-  gallery,
   hero,
+  massages,
   navigation,
-  services,
+  offers,
   site,
+  steps,
   testimonials,
+  waxing,
 } from "@/lib/content";
-import { buildNailSalonJsonLd, serializeJsonLd } from "@/lib/schema";
+import { buildBeautySalonJsonLd, serializeJsonLd } from "@/lib/schema";
 
-const jsonLd = buildNailSalonJsonLd(site, services.items);
+const jsonLd = buildBeautySalonJsonLd(site, offers);
 
 export default function Home() {
   return (
@@ -31,9 +34,11 @@ export default function Home() {
       <main>
         <Hero content={hero} />
         <Benefits content={benefits} />
-        <Services content={services} />
-        <Gallery content={gallery} />
-        <Testimonials content={testimonials} />
+        <Services content={massages} />
+        <Waxing content={waxing} />
+        <HowItWorks content={steps} />
+        {/* Nascosta se non ci sono recensioni: basta svuotare data/testimonials.json. */}
+        {testimonials.items.length > 0 ? <Testimonials content={testimonials} /> : null}
       </main>
       <Contact content={contact} />
       <MobileBookingBar booking={navigation.mobileBooking} />
