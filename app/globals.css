@@ -486,6 +486,14 @@
     pointer-events: none;
   }
 
+  /* ─────────── Pressione e apertura: apertura di un `<details>` (solo transform/opacity) ─────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Contenuto di un `<details>` appena aperto: sale di 8px e compare. */
+    details[open] > .expand-body {
+      animation: expand-in 0.45s var(--ease-soft) both;
+    }
+  }
+
   /* ─────────────────────────── Riduci movimento ─────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     .hero-rise,
@@ -533,6 +541,13 @@
       stroke-dashoffset: 0;
       opacity: 1;
     }
+  }
+}
+
+@keyframes expand-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 
@@ -693,5 +708,29 @@
   100% {
     opacity: 0;
     transform: scale(1.1) rotate(8deg);
+  }
+}
+
+/*
+ * Pressione al tocco (`.press`): fuori dai layer perché deve prevalere sulle utility
+ * `transition-colors` degli stessi elementi, di cui riprende i colori.
+ * Solo `scale` (nessun reflow); con "Riduci movimento" non si applica.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .press {
+    transition:
+      scale 0.2s var(--ease-soft),
+      color 0.3s var(--ease-soft),
+      background-color 0.3s var(--ease-soft),
+      border-color 0.3s var(--ease-soft);
+  }
+
+  .press:active {
+    scale: 0.95;
+  }
+
+  /* Righe larghe (fisarmonica, FAQ): pressione più lieve per non "saltare". */
+  .press-soft:active {
+    scale: 0.985;
   }
 }

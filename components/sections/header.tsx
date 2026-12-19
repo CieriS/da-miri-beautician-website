@@ -75,7 +75,7 @@ export function Header({ content }: { content: NavigationContent }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? labels.closeMenu : labels.openMenu}
-            className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full border border-border transition-colors active:bg-foreground/5 md:hidden"
+            className="press inline-flex size-[44px] shrink-0 items-center justify-center rounded-full border border-border transition-colors active:bg-foreground/5 md:hidden"
           >
             {menuOpen ? (
               <X aria-hidden className="size-[1.1rem]" strokeWidth={1.5} />
