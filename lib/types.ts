@@ -226,6 +226,35 @@ export interface ContactData {
 
 export type ImagesData = Record<string, ImageAsset>;
 
+/** `data/scelta.json`: "Scegli in 3 tocchi". `result` è l'id di un massaggio o di una ceretta del listino. */
+export interface SceltaData {
+  intro: { eyebrow: string; title: RichText; description: string };
+  question: string;
+  options: {
+    id: string;
+    label: string;
+    hint?: string;
+    /** Esattamente uno tra `result` (subito il trattamento) e `followUp` (secondo livello, es. "Per lei / Per lui"). */
+    result?: string;
+    followUp?: { question: string; choices: { id: string; label: string; result: string }[] };
+  }[];
+  labels: {
+    resultTitle: string;
+    restart: string;
+    /** Testo del bottone WhatsApp, supporta {service}. */
+    book: string;
+    whatsappHint: string;
+  };
+}
+
+/** `data/disponibilita.json`: riga modificabile da Miriana, valutata al build. */
+export interface AvailabilityData {
+  testo: string;
+  attiva: boolean;
+  /** AAAA-MM-GG, giorno incluso. Dopo questa data la riga sparisce al deploy successivo. */
+  scadenza?: string;
+}
+
 /* ════════════ Contenuti risolti, pronti per i componenti (output) ═══════════ */
 
 /**
@@ -336,4 +365,30 @@ export interface ContactContent {
     navLabel: string;
     instagram: LinkItem | null;
   };
+}
+
+/** Trattamento proposto dal percorso "Scegli in 3 tocchi", già con prezzo e link. */
+export interface ChooserResult {
+  id: string;
+  name: string;
+  description?: string;
+  /** Es. "45 €" o "da 30 €". */
+  price: string;
+  duration?: string;
+  booking: BookingLink;
+}
+
+export interface ChooserOption {
+  id: string;
+  label: string;
+  hint?: string;
+  result?: ChooserResult;
+  followUp?: { question: string; choices: { id: string; label: string; result: ChooserResult }[] };
+}
+
+export interface ChooserContent {
+  intro: SceltaData["intro"];
+  question: string;
+  labels: Omit<SceltaData["labels"], "book">;
+  options: ChooserOption[];
 }
