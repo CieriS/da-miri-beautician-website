@@ -100,7 +100,7 @@ autorizzate in `next.config.ts` → `allowedDevOrigins`; per altri indirizzi agg
 | `build` | Build di produzione: type-check, **validazione dei JSON** e generazione statica |
 | `start` | Serve la build di produzione |
 | `lint` | ESLint (`core-web-vitals` + TypeScript) |
-| `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD |
+| `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD, SEO |
 | `e2e` | Test Playwright su telefono a 375px (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107 |
 
 Per verificare tutto prima di un deploy:
@@ -172,7 +172,9 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │       └── theme-toggle.tsx
 ├── app/
 │   ├── globals.css              #   Design tokens, tipografia, effetti
-│   ├── layout.tsx               #   Font, metadata SEO da data/site.json
+│   ├── layout.tsx               #   Font, metadata SEO da data/site.json, Analytics
+│   ├── opengraph-image.tsx      #   Immagine social generata
+│   ├── robots.ts · sitemap.ts   #   robots.txt e sitemap.xml (logica in seo.ts)
 │   └── page.tsx                 #   Composizione: collega contenuti e sezioni
 ├── next.config.ts               #   Domini autorizzati per le immagini remote
 └── .env.example
@@ -552,6 +554,28 @@ Pagamenti: per scelta **nessuna informazione** sul sito (ci si organizza su What
 1. Carica il progetto su GitHub, GitLab o Bitbucket e importalo su [vercel.com/new](https://vercel.com/new).
 2. In **Settings → Environment Variables** aggiungi `NEXT_PUBLIC_WHATSAPP_NUMBER` e `NEXT_PUBLIC_SITE_URL`.
 3. Deploy, poi collega il dominio da **Settings → Domains**.
+4. Attiva **Analytics → Web Analytics** nel progetto (il componente `<Analytics />` è già nel layout; senza attivazione i dati non arrivano).
+
+### SEO tecnica e analytics
+
+| File | Cosa genera |
+|---|---|
+| `app/robots.ts` | `/robots.txt`: tutto indicizzabile, con link alla sitemap |
+| `app/sitemap.ts` | `/sitemap.xml`: la sola home (sito one-page), data dell'ultimo deploy |
+| `app/opengraph-image.tsx` | Immagine social 1200 × 630 "Da Miri — Massaggi e cerette" (`og:image` e `twitter:image`) |
+| `components/analytics/whatsapp-tracking.tsx` | Evento Vercel Analytics `whatsapp_click` con proprietà `service` |
+
+Tutti gli URL assoluti partono da `site.url` (`NEXT_PUBLIC_SITE_URL` o `data/site.json`): in produzione
+deve valere `https://damiri.vercel.app`, altrimenti sitemap e `og:image` puntano a `localhost`.
+
+**Evento WhatsApp**: un solo listener delegato intercetta i clic sui link `wa.me` / `api.whatsapp.com`
+e invia `service` = attributo `data-service` del link, oppure `generale` se manca. Per tracciare un
+nuovo bottone basta aggiungere `data-service="Nome servizio"` al link. Gli eventi personalizzati
+potrebbero non essere inclusi in ogni piano Vercel: controlla in **Analytics → Events** dopo il primo clic.
+
+**Cookie**: Vercel Web Analytics non usa cookie di terze parti e identifica i visitatori con un hash
+della richiesta scartato dopo 24 ore (fonte: [Privacy and Compliance](https://vercel.com/docs/analytics/privacy-policy),
+letta il 2026-12-19). Per questo non è stato aggiunto un banner cookie; basta citarlo nella privacy policy.
 
 Ogni modifica ai JSON pubblicata sul repository genera un nuovo deploy.
 
@@ -572,10 +596,11 @@ npm run start
 - [ ] Risposta rapida con l'indirizzo configurata su WhatsApp Business (§7.5)
 - [ ] Foto reali in `data/images.json`, con il **ritratto di Miriana** in `portrait`
 - [ ] Recensioni **reali** in `data/testimonials.json`
-- [ ] Prezzi e durate verificati in `data/services.json`, FAQ in `data/steps.json`
+- [ ] Prezzi e durate verificati in `data/listino.json`, FAQ in `data/steps.json`
 - [ ] Testi dei vantaggi conformi alle procedure effettive (cera monouso, bassa temperatura…)
-- [ ] Privacy policy (e cookie policy, se aggiungi analytics) con link nel footer
-- [ ] Favicon (`app/icon.png`) e immagine social (`app/opengraph-image.jpg`, 1200 × 630)
+- [ ] Privacy policy con link nel footer (citare Vercel Web Analytics, senza cookie)
+- [ ] Web Analytics attivato nel progetto Vercel
+- [ ] Favicon (`app/icon.png`); l'immagine social è generata da `app/opengraph-image.tsx`
 - [ ] `bun run lint && bun run build && bun test && bun run e2e` senza errori
 
 ---
