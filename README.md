@@ -18,7 +18,7 @@ riflessi leggeri sulle foto e illustrazioni a linea sottile (foglia, goccia d'ol
 | **Linguaggio** | TypeScript in modalità `strict` |
 | **Styling** | Tailwind CSS v4 (configurazione CSS-first in `app/globals.css`) |
 | **Tema** | `next-themes`: chiaro, scuro o di sistema |
-| **Animazioni** | CSS + IntersectionObserver (rivelazioni, sottolineature, tracciati, riflessi) · Framer Motion (micro-interazioni) |
+| **Animazioni** | CSS + IntersectionObserver (rivelazioni, sottolineature, tracciati, riflessi) · scroll-driven animations CSS (passi fissati, parallasse, sfumature) · Framer Motion (micro-interazioni, CTA magnetica) |
 | **Target** | Mobile-first: barra di prenotazione fissa, fisarmonica servizi, caroselli con snap |
 | **Icone** | `lucide-react` |
 | **Font** | Playfair Display (titoli) + Geist (testo), ospitati in locale da `next/font` |
@@ -254,6 +254,16 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 | Animazione | Dove | Tecnica | File |
 |---|---|---|---|
 | **Ingresso della hero** | Titolo, testo, CTA e dati rapidi | CSS `@keyframes rise` in sequenza: parte al primo paint, senza JavaScript | `.hero-rise` |
+| **Titolo parola per parola** | Titolo della hero | Ogni parola è un `inline-block` con `rise` sfalsato (max 12 passi); gli spazi restano testo | `components/ui/word-rise.tsx`, `.word-rise` |
+| **Foto che respira** | Immagine grande della hero | `transform: scale(1 → 1.03)`, ciclo di 6 s avanti e indietro | `.hero-breathe` |
+| **Rivelazione a maschera** | Foto della sezione studio | `clip-path: inset(… round 1.5rem)` che si apre dal basso, bordo che si dissolve | `MaskReveal` in `reveal.tsx`, `[data-reveal-mask]` |
+| **Listino a cascata** | Righe delle tabelle cerette | `data-reveal-item` per riga, indice per gruppo (max 8); prezzi con cifre tabellari, nessun contatore | `sections/price-list.tsx` |
+| **CTA magnetica** | Bottoni WhatsApp, solo desktop con puntatore preciso | Segue il puntatore di max 8px (spring Framer Motion) | `components/ui/button.tsx` (`magnetic`), `magnetOffset` in `lib/motion.ts` |
+| **Promemoria della barra** | Barra di prenotazione mobile | Una sola pulsazione dopo 20 s senza interazioni, mai ripetuta | `sections/mobile-booking-bar.tsx`, `scheduleIdleOnce`, `.booking-nudge` |
+| **Onda disegnata allo scroll** | Parole in evidenza dei titoli di sezione | `animation-timeline: view()`: la sottolineatura segue l'ingresso del titolo | `.stroke-accent` |
+| **Passi fissati** | "Come funziona" | Lista `sticky` in un contenitore di 150svh (mobile) / 200svh (desktop); fondo del passo attivo e illustrazione (foglia → goccia → pietre) guidati da una `view-timeline` | `sections/steps.tsx`, `.steps-*` |
+| **Parallasse a strati** | Sezione studio, da 768px | Foto ±16px, foglia ±28px in senso opposto, `view()` | `.parallax-image`, `.parallax-leaf` |
+| **Sfondo che sfuma** | Ingresso e uscita di "Come funziona" | `opacity` del fondo `surface` legata allo scroll, bordi a maschera sfumata | `.section-tint` |
 | **Fade-up con stagger** | Tutti i blocchi, allo scroll | IntersectionObserver + transizioni CSS | `components/ui/reveal.tsx`, `[data-reveal]` |
 | **Sottolineatura morbida** | Sotto le parole in evidenza dei titoli | `background-size` di un'onda SVG; `box-decoration-break: clone` la ripete su ogni riga | `components/ui/accent.tsx`, `.stroke-accent` |
 | **Tratto del logo** | Sotto "Miri", ridisegnato in hover | `stroke-dashoffset` con `pathLength="1"` | `components/ui/logo.tsx`, `.logo-swash` |
@@ -272,7 +282,10 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 
 - Riflesso, sottolineature e tracciati sono **solo CSS** e animano proprietà leggere (`translate`, `scale`, `opacity`, `stroke-dashoffset`).
 - L'immagine della hero (LCP) non ha animazione d'ingresso.
-- Con **"Riduci movimento"** attivo: niente traslazioni né riflessi; restano dissolvenze brevi, sottolineature e tracciati già completi (senza animazione).
+- Con **"Riduci movimento"** attivo la pagina è **statica e completa**: nessuna animazione (nemmeno dissolvenze), sottolineature, tracciati e maschere già completi, "Come funziona" non fissato. Lo verifica `e2e/motion.e2e.ts`.
+- **Scroll-driven animations** solo dentro `@supports (animation-timeline: view())`: dove mancano (es. Firefox senza flag) resta la versione statica. Niente scroll hijacking, WebGL o cursori personalizzati.
+- Solo `transform`, `opacity` e `clip-path`, con un'eccezione voluta: l'onda `.stroke-accent` anima `background-size` (deve ripetersi su ogni riga del titolo, cosa che `clip-path` non permette); è piccola e non sposta il layout.
+- Misure (Chromium headless, build di produzione, scroll dell'intera pagina): **CLS 0** a 375px e 1440px, chiaro e scuro; frame mediano e p95 a 16,7 ms, nessun frame oltre 33 ms. Lo spostamento del layout è anche un test e2e (CLS < 0,02).
 - Su **touch screen** i contenuti rivelati in hover su desktop sono sempre visibili (variante `can-hover:`).
 
 ### Esperienza mobile (target principale)
@@ -294,7 +307,7 @@ La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) 
 - **Aggiungere un'illustrazione a una sezione**: `ornament={<LineArt name="leaf" className="w-16" />}` su `<SectionHeading>`. I nomi disponibili sono `leaf`, `oil` e `stones`. Le illustrazioni sono sempre decorative (`aria-hidden`).
 - **Creare una nuova illustrazione**: aggiungi una voce in `illustrations` dentro `line-art.tsx`, con `viewBox`, `strokeWidth` e l'elenco dei `paths` (disegnati nell'ordine dell'array).
 - **Riflesso su una nuova card**: la card deve avere la classe `group` e `position: relative`; aggiungi `<span aria-hidden className="sheen-sweep" />` come primo figlio.
-- **Velocità**: durate e curve sono in `lib/motion.ts` (`softSpring`, `hoverSpring`, `EASE_SOFT`) e nei blocchi `.sheen-sweep`, `.stroke-accent` e `.draw-path` di `globals.css` (curve `--ease-soft`, `--ease-stroke`).
+- **Velocità**: durate e curve sono in `lib/motion.ts` (`hoverSpring`, `EASE_SOFT`; logica pura testata in `tests/motion.test.ts`) e nei blocchi `.sheen-sweep`, `.stroke-accent` e `.draw-path` di `globals.css` (curve `--ease-soft`, `--ease-stroke`).
 
 ---
 
