@@ -11,7 +11,7 @@ interface GradedImageProps {
   imageClassName?: string;
   /** Per l'immagine LCP (hero): caricamento immediato ad alta priorità. */
   eager?: boolean;
-  /** In hover: rimuove il color grading, zoom lieve e riflesso "top coat". */
+  /** In hover: rimuove il color grading, zoom lieve e riflesso leggero. */
   interactive?: boolean;
 }
 

@@ -5,7 +5,7 @@ interface LogoProps extends LogoContent {
   className?: string;
 }
 
-/** Logo testuale con un colpo di pennello sotto la parte in corsivo (animato in CSS: `.logo-swash`). */
+/** Logo testuale con un tratto disegnato sotto la parte in corsivo (animato in CSS: `.logo-swash`). */
 export function Logo({ text, accent, label, className }: LogoProps) {
   return (
     <a

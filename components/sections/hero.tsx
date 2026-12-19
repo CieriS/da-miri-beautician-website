@@ -53,7 +53,7 @@ export function Hero({ content }: { content: HeroContent }) {
           </div>
         </div>
 
-        {/* Immagine LCP: nessuna animazione d'ingresso; su touch riceve un riflesso "top coat". */}
+        {/* Immagine LCP: nessuna animazione d'ingresso; su touch riceve un riflesso leggero. */}
         <div className="hero-sheen relative mb-4 sm:mx-auto sm:w-full sm:max-w-md lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mb-0 lg:max-w-none">
           <GradedImage
             image={image}
