@@ -313,6 +313,7 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 | **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
+| **Tocchi** | Ogni bottone, riga della fisarmonica, opzione di "Scegli", menu e indicatore si "preme" (scala lieve); il servizio aperto fa entrare il contenuto dal basso. Niente con "Riduci movimento" | `app/globals.css` (`.press`, `.expand-body`), `e2e/button-motion.e2e.ts` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
 
 **Mai scroll orizzontale**, anche con il testo ingrandito dal telefono (125% e 150%) e da 320px
