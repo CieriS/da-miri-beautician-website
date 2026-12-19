@@ -1,6 +1,7 @@
 import { Container } from "@/components/ui/container";
 import { GradedImage } from "@/components/ui/graded-image";
-import { FadeUp, Stagger, StaggerItem } from "@/components/ui/reveal";
+import { LineArt } from "@/components/illustrations/line-art";
+import { MaskReveal, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { BenefitsContent } from "@/lib/types";
 
@@ -12,18 +13,26 @@ export function Benefits({ content }: { content: BenefitsContent }) {
       <Container className="grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-16">
         {/* Su mobile l'immagine chiude la sezione: prima il perché, poi l'ambiente. */}
         <div className="order-last lg:order-none lg:col-span-5">
-          <FadeUp className="lg:sticky lg:top-32">
-            <GradedImage
-              image={image}
-              interactive
-              sizes="(min-width: 1400px) 540px, (min-width: 1024px) 40vw, 100vw"
-              className="aspect-[4/3] rounded-3xl lg:aspect-square"
+          {/* Parallasse a due strati (foto e foglia, velocità opposte): `.parallax-*` in globals.css. */}
+          <div className="relative lg:sticky lg:top-32">
+            <MaskReveal className="parallax-frame">
+              <GradedImage
+                image={image}
+                interactive
+                sizes="(min-width: 1400px) 540px, (min-width: 1024px) 40vw, 100vw"
+                className="aspect-[4/3] rounded-3xl lg:aspect-square"
+                imageClassName="parallax-image"
+              />
+            </MaskReveal>
+            <LineArt
+              name="leaf"
+              className="parallax-leaf pointer-events-none absolute -top-8 -right-2 hidden w-14 text-accent-ink md:block lg:-right-6 lg:w-16"
             />
             <p className="mt-4 flex items-baseline justify-between gap-4 text-xs text-muted sm:mt-5">
               <span className="tracking-[0.2em] uppercase">{imageCaption.label}</span>
               <span className="font-serif text-sm italic">{imageCaption.note}</span>
             </p>
-          </FadeUp>
+          </div>
         </div>
 
         <div className="lg:col-span-6 lg:col-start-7">

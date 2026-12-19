@@ -8,12 +8,13 @@ type BookingButtonProps = Omit<ComponentProps<typeof Button>, "href" | "children
 
 /**
  * CTA WhatsApp. Il wrapper porta `data-service` (punto unico letto dall'evento
- * analytics) senza toccare il layout: `display: contents`.
+ * analytics) senza toccare il layout: `display: contents`. È "magnetica" su desktop
+ * con puntatore preciso (vedi `Button`); `magnetic={false}` per disattivarla.
  */
-export function BookingButton({ link, ...props }: BookingButtonProps) {
+export function BookingButton({ link, magnetic = true, ...props }: BookingButtonProps) {
   return (
     <span data-service={link.service} className="contents">
-      <Button href={link.href} external {...props}>
+      <Button href={link.href} external magnetic={magnetic} {...props}>
         {link.label}
       </Button>
     </span>

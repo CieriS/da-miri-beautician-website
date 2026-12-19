@@ -1,6 +1,7 @@
 import { priceText } from "@/lib/format";
 import type { WaxGroup } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { staggerIndex } from "@/lib/motion";
+import { cn, cssVars } from "@/lib/utils";
 
 interface PriceListProps {
   groups: WaxGroup[];
@@ -12,6 +13,8 @@ interface PriceListProps {
  * Listino compatto: una `<table>` per gruppo, con `<caption>` e intestazioni
  * di riga, così lo screen reader legge nome e prezzo insieme. I puntini di
  * guida sono decorativi (`aria-hidden`), righe alte almeno 44px.
+ * Le righe entrano a cascata (`data-reveal-item`, indice per gruppo) quando il
+ * contenitore `<Reveal>` della sezione si rivela; i prezzi usano cifre tabellari.
  */
 export function PriceList({ groups, labels }: PriceListProps) {
   return (
@@ -39,8 +42,12 @@ export function PriceList({ groups, labels }: PriceListProps) {
             </tr>
           </thead>
           <tbody>
-            {group.items.map((item) => (
-              <tr key={item.id} className="border-t border-border first:border-t-0 md:first:border-t">
+            {group.items.map((item, index) => (
+              <tr
+                key={item.id}
+                data-reveal-item=""
+                style={cssVars({ "--reveal-i": staggerIndex(index) })}
+                className="border-t border-border first:border-t-0 md:first:border-t">
                 <th scope="row" className="py-3 text-left align-baseline font-normal">
                   <span className="flex items-baseline gap-2">
                     <span>

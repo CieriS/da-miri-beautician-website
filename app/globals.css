@@ -323,24 +323,206 @@
     }
   }
 
+  /* ═════════════════ Pacchetto "Respiro" (solo transform/opacity/clip-path) ═════════════════ */
+
+  /* Titolo della hero parola per parola (components/ui/word-rise.tsx). */
+  .word-rise {
+    display: inline-block;
+    animation: rise 0.9s var(--ease-soft) both;
+    animation-delay: calc(var(--w, 0) * 70ms + 170ms);
+  }
+
+  /* Ultima parola entrata → parte la sottolineatura (12 parole al massimo). */
+  .hero-title .stroke-accent {
+    animation: stroke-in 1.2s var(--ease-stroke) both;
+    animation-delay: 1s;
+  }
+
+  /* Foto della hero che "respira": 1 → 1.03 in ~6 s, solo la foto grande (non il ritratto). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-breathe > div > .graded-image {
+      animation: breathe 6s ease-in-out infinite alternate;
+    }
+  }
+
+  /* Rivelazione a maschera: si apre dal basso con angoli arrotondati e bordo che si
+   * dissolve nei primi istanti (`MaskReveal` in components/ui/reveal.tsx). */
+  [data-reveal="hidden"][data-reveal-mask] {
+    clip-path: inset(100% 0 0 0 round 1.5rem);
+    opacity: 0;
+  }
+
+  [data-reveal="visible"][data-reveal-mask] {
+    clip-path: inset(0 0 0 0 round 1.5rem);
+    transition:
+      clip-path 1.3s var(--ease-soft),
+      opacity 0.5s linear;
+  }
+
+  /* Pulsazione unica della barra di prenotazione mobile (mai in loop). */
+  .booking-nudge {
+    animation: nudge 0.9s var(--ease-soft) 1 both;
+  }
+
+  /* ═══════════════════ Pacchetto "Scroll": scroll-driven animations CSS ═══════════════════
+   * Tutto dentro `@supports (animation-timeline: …)` e senza "Riduci movimento": dove non
+   * sono supportate resta la versione statica, già completa. Nessuno scroll hijacking. */
+
+  /* Illustrazioni dei passi: nascoste nella versione statica (sono decorative). */
+  .steps-art {
+    display: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Onda sotto le parole in evidenza: si disegna mentre il titolo entra nello schermo. */
+      [data-reveal] .stroke-accent {
+        animation: stroke-in linear both;
+        animation-timeline: view();
+        animation-range: entry 40% cover 40%;
+      }
+
+      /* Fondo di "Come funziona" che sfuma in entrata e in uscita. */
+      .section-tint::before {
+        animation: tint linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+
+      /* Parallasse leggera nella sezione studio (da tablet in su). */
+      @media (min-width: 48rem) {
+        .parallax-frame .parallax-image {
+          animation: parallax-image linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+
+        .parallax-leaf {
+          animation: parallax-leaf linear both;
+          animation-timeline: view();
+          animation-range: cover;
+        }
+      }
+
+      /* "Come funziona" fissato a schermo per un tratto breve (≤150vh su mobile). */
+      @media (min-height: 36rem) {
+        .steps-scroll {
+          height: 150svh;
+          view-timeline: --steps block;
+        }
+
+        .steps-sticky {
+          position: sticky;
+          top: 5.5rem;
+        }
+
+        .steps-art {
+          display: grid;
+        }
+
+        .steps-art-layer {
+          grid-area: 1 / 1;
+          opacity: 0;
+          animation: step-art linear both;
+          animation-timeline: --steps;
+          animation-range: contain calc(var(--step) * 33.33%) contain calc(var(--step) * 33.33% + 33.33%);
+        }
+
+        /* Fondo del passo attivo: solo uno pseudo-elemento, il testo resta al 100%. */
+        .steps-item::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          border-radius: inherit;
+          background: var(--background);
+          box-shadow: 0 30px 60px -40px rgb(0 0 0 / 0.25);
+          opacity: 0;
+          animation: step-focus linear both;
+          animation-timeline: --steps;
+          animation-range: contain calc(var(--step) * 33.33%) contain calc(var(--step) * 33.33% + 33.33%);
+        }
+
+        .steps-item {
+          isolation: isolate;
+        }
+
+        /* Il primo e l'ultimo passo restano accesi oltre gli estremi del tratto fissato. */
+        .steps-item:first-child::before,
+        .steps-art-layer:first-child {
+          animation-name: step-first;
+        }
+
+        .steps-item:last-child::before,
+        .steps-art-layer:last-child {
+          animation-name: step-last;
+        }
+      }
+
+      @media (min-width: 48rem) and (min-height: 36rem) {
+        .steps-scroll {
+          height: 200svh;
+        }
+
+        /* Su schermi larghi la lista è bassa: fissata a metà altezza, non schiacciata in alto. */
+        .steps-sticky {
+          top: max(5.5rem, calc(50svh - 12rem));
+        }
+      }
+    }
+  }
+
+  /* Fondo `surface` di "Come funziona" con bordi sfumati (statico se non animato). */
+  .section-tint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--surface);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 6rem, #000 calc(100% - 6rem), transparent);
+    pointer-events: none;
+  }
+
   /* ─────────────────────────── Riduci movimento ─────────────────────────── */
   @media (prefers-reduced-motion: reduce) {
     .hero-rise,
-    .menu-rise {
-      animation-name: fade;
+    .menu-rise,
+    .word-rise,
+    .booking-nudge {
+      animation: none;
+    }
+
+    [data-reveal="hidden"][data-reveal-mask] {
+      clip-path: none;
+      opacity: 1;
     }
 
     [data-reveal="hidden"] [data-reveal-item],
     [data-reveal="hidden"][data-reveal-self],
     .carousel-track[data-reveal="hidden"] > [data-reveal-item] {
       transform: none;
+      opacity: 1;
+    }
+
+    [data-reveal] [data-reveal-item],
+    [data-reveal][data-reveal-self],
+    [data-reveal][data-reveal-mask] {
+      transition: none;
     }
 
     .stroke-accent,
+    .hero-title .stroke-accent,
     [data-reveal] .stroke-accent {
       animation: none;
       transition: none;
       background-size: 100% 100%;
+    }
+
+    .logo-swash,
+    .logo-link:hover .logo-swash {
+      animation: none;
+      stroke-dashoffset: 0;
     }
 
     .draw-path,
@@ -411,5 +593,103 @@
   100% {
     opacity: 1;
     translate: 70% 0;
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes tint {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Ampiezza piccola: ±16px la foto (ingrandita del 6% per non scoprire i bordi), ±28px la foglia. */
+@keyframes parallax-image {
+  from {
+    transform: translate3d(0, -16px, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(0, 16px, 0) scale(1.06);
+  }
+}
+
+@keyframes parallax-leaf {
+  from {
+    transform: translate3d(0, 28px, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate3d(0, -28px, 0) rotate(4deg);
+  }
+}
+
+@keyframes step-focus {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-first {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes step-last {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes step-art {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) rotate(-8deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1) rotate(8deg);
   }
 }
