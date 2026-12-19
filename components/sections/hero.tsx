@@ -2,14 +2,15 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { GradedImage } from "@/components/ui/graded-image";
-import { RichTitle } from "@/components/ui/rich-title";
 import { Eyebrow } from "@/components/ui/section-heading";
+import { WordRise } from "@/components/ui/word-rise";
 import type { HeroContent } from "@/lib/types";
 import { cssVars } from "@/lib/utils";
 
 /*
  * L'ingresso della hero è in puro CSS (`.hero-rise`): parte al primo paint, senza
  * attendere JavaScript, così su mobile e con rete lenta il testo è subito leggibile.
+ * Il titolo entra parola per parola (`WordRise`), la foto "respira" (`.hero-breathe`).
  */
 export function Hero({ content }: { content: HeroContent }) {
   const { eyebrow, title, subtitle, primaryCta, secondaryCta, facts, image, portrait } = content;
@@ -25,11 +26,8 @@ export function Hero({ content }: { content: HeroContent }) {
             <Eyebrow>{eyebrow}</Eyebrow>
           </div>
 
-          <h1
-            className="hero-rise mt-6 font-serif text-display-xl text-balance sm:mt-8"
-            style={cssVars({ "--i": 1 })}
-          >
-            <RichTitle value={title} />
+          <h1 className="hero-title mt-6 font-serif text-display-xl text-balance sm:mt-8">
+            <WordRise value={title} />
           </h1>
 
           <p
@@ -54,7 +52,7 @@ export function Hero({ content }: { content: HeroContent }) {
         </div>
 
         {/* Immagine LCP: nessuna animazione d'ingresso; su touch riceve un riflesso "top coat". */}
-        <div className="hero-sheen relative mb-4 sm:mx-auto sm:w-full sm:max-w-md lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mb-0 lg:max-w-none">
+        <div className="hero-sheen hero-breathe relative mb-4 sm:mx-auto sm:w-full sm:max-w-md lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:mb-0 lg:max-w-none">
           <GradedImage
             image={image}
             eager

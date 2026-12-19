@@ -1,8 +1,8 @@
 "use client";
 
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
-import { hoverSpring } from "@/lib/motion";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
+import { hoverSpring, magnetOffset } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "accent" | "secondary";
@@ -20,6 +20,24 @@ interface ButtonProps {
   className?: string;
   ariaLabel?: string;
   onClick?: () => void;
+  /** Segue leggermente il puntatore (max 8px). Solo puntatore preciso e senza "Riduci movimento". */
+  magnetic?: boolean;
+}
+
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+
+/** Vero solo su dispositivi con mouse/trackpad: su touch il magnete non esiste. */
+function useFinePointer(enabled: boolean): boolean {
+  const [fine, setFine] = useState(false);
+  useEffect(() => {
+    if (!enabled || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(FINE_POINTER);
+    const update = () => setFine(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [enabled]);
+  return fine;
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -46,7 +64,24 @@ export function Button({
   className,
   ariaLabel,
   onClick,
+  magnetic = false,
 }: ButtonProps) {
+  const reduceMotion = useReducedMotion();
+  const fine = useFinePointer(magnetic);
+  const magnetOn = magnetic && fine && !reduceMotion;
+  const x = useSpring(useMotionValue(0), hoverSpring);
+  const y = useSpring(useMotionValue(0), hoverSpring);
+
+  const onPointerMove = (event: PointerEvent<HTMLAnchorElement>) => {
+    const offset = magnetOffset({ x: event.clientX, y: event.clientY }, event.currentTarget.getBoundingClientRect());
+    x.set(offset.x);
+    y.set(offset.y);
+  };
+  const onPointerLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
   return (
     <motion.a
       href={href}
@@ -54,7 +89,10 @@ export function Button({
       rel={external ? "noopener noreferrer" : undefined}
       aria-label={ariaLabel}
       onClick={onClick}
-      whileHover={{ y: -2 }}
+      whileHover={magnetOn ? undefined : { y: -2 }}
+      style={magnetOn ? { x, y } : undefined}
+      onPointerMove={magnetOn ? onPointerMove : undefined}
+      onPointerLeave={magnetOn ? onPointerLeave : undefined}
       whileTap={{ scale: 0.97 }}
       transition={hoverSpring}
       className={cn(

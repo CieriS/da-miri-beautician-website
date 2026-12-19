@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { BookingButton } from "@/components/sections/booking-button";
 import { PriceList } from "@/components/sections/price-list";
 import { Container } from "@/components/ui/container";
-import { FadeUp } from "@/components/ui/reveal";
+import { FadeUp, Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import type { WaxingContent } from "@/lib/types";
 
@@ -14,12 +14,12 @@ export function Waxing({ content }: { content: WaxingContent }) {
     <section id="cerette" className="py-20 sm:py-28 lg:py-44">
       <Container>
         <SectionHeading intro={intro} />
-        <FadeUp className="mt-10 lg:mt-20">
+        <Reveal className="mt-10 lg:mt-20">
           <PriceList
             groups={groups}
             labels={{ name: labels.treatment, price: labels.price, priceFromShort: labels.priceFromShort }}
           />
-        </FadeUp>
+        </Reveal>
         <FadeUp className="mt-10 border-t border-border pt-8 lg:mt-16">
           <BookingButton
             link={booking}
