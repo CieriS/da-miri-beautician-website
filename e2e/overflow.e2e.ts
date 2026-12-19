@@ -63,3 +63,48 @@ for (const motion of ["reduce", "no-preference"] as const) {
     });
   }
 }
+
+/** Elementi di `root` che escono dallo schermo (fuori da contenitori che li ritagliano). */
+async function offendersIn(page: Page, root: string, width: number): Promise<string[]> {
+  return page.locator(root).evaluate((section, limit) => {
+    const clippedByAncestor = (element: Element) => {
+      for (let node = element.parentElement; node && node !== section; node = node.parentElement) {
+        if (/hidden|clip|auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
+      }
+      return false;
+    };
+    return [...section.querySelectorAll("*")]
+      .filter((element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 0 && (box.right > limit + 0.5 || box.left < -0.5) && !clippedByAncestor(element);
+      })
+      .map((element) => `${element.tagName.toLowerCase()} ${(element.textContent ?? "").trim().slice(0, 40)}`);
+  }, width);
+}
+
+/* Il risultato di "Scegli in 3 tocchi" ha bottoni con il nome del trattamento ("Prenota
+ * Massaggio decontratturante"): ogni scelta, a ogni larghezza da telefono, resta nello schermo. */
+test.describe("nessuno scroll orizzontale dopo una scelta", () => {
+  for (const width of [320, 360, 375, 390, 414]) {
+    test(`ogni opzione di "Scegli in 3 tocchi" a ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const section = page.locator("#scegli");
+      await section.scrollIntoViewIfNeeded();
+      const options = section.locator('[role="group"]').first().getByRole("button");
+      const count = await options.count();
+      expect(count).toBeGreaterThan(0);
+      for (let index = 0; index < count; index += 1) {
+        await options.nth(index).click();
+        const followUps = section.locator('[role="group"]').nth(1).getByRole("button");
+        const choices = (await followUps.count()) || 1;
+        for (let choice = 0; choice < choices; choice += 1) {
+          if (await followUps.count()) await followUps.nth(choice).click();
+          const label = `${width}px, opzione ${index + 1}.${choice + 1}`;
+          expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), label).toBe(width);
+          expect.soft(await offendersIn(page, "#scegli", width), label).toEqual([]);
+        }
+      }
+    });
+  }
+});
