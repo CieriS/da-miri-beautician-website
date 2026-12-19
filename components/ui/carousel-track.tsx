@@ -78,7 +78,7 @@ export function CarouselTrack({ children, label, slideLabels, className }: Carou
             onClick={() => goTo(index)}
             aria-label={slideLabel}
             aria-current={index === active ? "true" : undefined}
-            className="flex h-8 items-center px-1.5"
+            className="press flex h-8 items-center px-1.5"
           >
             <span
               className={cn(

@@ -279,6 +279,12 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 | **Riflesso leggero** | Foto e card servizi | Desktop: in hover. Touch: passa da solo quando la foto compare | `.sheen-sweep` in `globals.css` |
 | **Micro-interazioni** | Bottoni, card, switch del tema, menu | Framer Motion `whileHover` / `whileTap` / `AnimatePresence` | `lib/motion.ts` → `hoverSpring` |
 
+### Feedback al tocco
+
+- **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.985), in 0.2 s. `Button` e il tema usano `whileTap` di Framer Motion. La regola è fuori dai layer per prevalere su `transition-colors`.
+- **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s, insieme all'altezza animata della fisarmonica.
+- Con "Riduci movimento" nulla si anima; test in `e2e/button-motion.e2e.ts`.
+
 ### Contenuti sempre visibili (anche senza JavaScript)
 
 Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
@@ -307,6 +313,7 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 | **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
+| **Tocchi** | Ogni bottone, riga della fisarmonica, opzione di "Scegli", menu e indicatore si "preme" (scala lieve); il servizio aperto fa entrare il contenuto dal basso. Niente con "Riduci movimento" | `app/globals.css` (`.press`, `.expand-body`), `e2e/button-motion.e2e.ts` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
 
 **Mai scroll orizzontale**, anche con il testo ingrandito dal telefono (125% e 150%) e da 320px

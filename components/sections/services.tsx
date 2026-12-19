@@ -64,7 +64,7 @@ function MassageAccordionItem({ massage, index, labels }: MassageAccordionItemPr
 
   return (
     <details name="massaggi" open={index === 0} className="service-accordion group">
-      <summary className="flex min-h-22 cursor-pointer list-none items-center gap-3 py-5 transition-colors active:bg-foreground/[0.03] [&::-webkit-details-marker]:hidden">
+      <summary className="press press-soft flex min-h-22 cursor-pointer list-none items-center gap-3 py-5 transition-colors active:bg-foreground/[0.03] [&::-webkit-details-marker]:hidden">
         <span className="w-6 shrink-0 self-start pt-2 font-serif text-sm text-muted italic">
           {String(index + 1).padStart(2, "0")}
         </span>
@@ -88,7 +88,7 @@ function MassageAccordionItem({ massage, index, labels }: MassageAccordionItemPr
         </span>
       </summary>
 
-      <div className="pb-7 pl-9">
+      <div className="expand-body pb-7 pl-9">
         <p className="leading-relaxed text-pretty text-muted">{massage.description}</p>
         <p className="mt-6 text-[10px] tracking-[0.2em] text-muted uppercase">{labels.includes}</p>
         <ul className="mt-3 space-y-2.5 text-[0.95rem]">
