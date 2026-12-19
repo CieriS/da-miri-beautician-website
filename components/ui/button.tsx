@@ -49,9 +49,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 
 /* Altezze minime di 44px (`sm`) e 48px (`md`, `lg`): target di tocco ≥44×44 (WCAG 2.5.5). */
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-11 min-w-11 gap-2 px-4 text-[13px]",
-  md: "h-12 gap-2.5 px-6 text-sm",
-  lg: "h-12 gap-2 px-5 text-sm sm:h-14 sm:gap-3 sm:px-8 sm:text-[15px]",
+  sm: "min-h-11 min-w-11 gap-2 px-4 py-2 text-[13px]",
+  md: "min-h-12 gap-2.5 px-6 py-2.5 text-sm",
+  lg: "min-h-12 gap-2 px-5 py-2.5 text-sm sm:min-h-14 sm:gap-3 sm:px-8 sm:text-[15px]",
 };
 
 export function Button({
@@ -96,17 +96,18 @@ export function Button({
       whileTap={{ scale: 0.97 }}
       transition={hoverSpring}
       className={cn(
-        "group relative inline-flex shrink-0 items-center justify-center rounded-full font-medium tracking-[0.01em] whitespace-nowrap transition-colors duration-500 ease-soft",
+        "group relative inline-flex max-w-full shrink-0 items-center justify-center rounded-full text-center leading-snug font-medium tracking-[0.01em] text-balance transition-colors duration-500 ease-soft",
         variantClasses[variant],
         sizeClasses[size],
         className,
       )}
     >
-      <span>{children}</span>
+      {/* L'etichetta va a capo invece di sporgere (testo ingrandito, schermi da 320px). */}
+      <span className="min-w-0">{children}</span>
       {icon ? (
         <span
           aria-hidden
-          className="inline-flex transition-transform duration-500 ease-soft group-hover:translate-x-1 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
+          className="inline-flex shrink-0 transition-transform duration-500 ease-soft group-hover:translate-x-1 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
         >
           {icon}
         </span>

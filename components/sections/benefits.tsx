@@ -49,7 +49,7 @@ export function Benefits({ content }: { content: BenefitsContent }) {
                 <StaggerItem
                   as="li"
                   key={benefit.id}
-                  className="group grid grid-cols-[auto_1fr] gap-x-5 border-b border-border py-7 sm:grid-cols-[2.5rem_auto_1fr] sm:gap-x-8 sm:py-9"
+                  className="group grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 border-b border-border py-7 sm:grid-cols-[2.5rem_auto_minmax(0,1fr)] sm:gap-x-8 sm:py-9"
                 >
                   <span className="hidden pt-3.5 font-serif text-sm text-muted italic sm:block">
                     {String(index + 1).padStart(2, "0")}

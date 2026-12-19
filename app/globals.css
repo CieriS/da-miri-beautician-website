@@ -130,6 +130,8 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Una parola più larga della sua colonna va a capo invece di creare scroll orizzontale. */
+    overflow-wrap: break-word;
   }
 
   a,
