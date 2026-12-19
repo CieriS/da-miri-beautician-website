@@ -1,16 +1,32 @@
 {
-  "eyebrow": "Massaggi e cerette in studio privato",
+  "eyebrow": "Studio privato",
   "title": {
     "text": "Il tuo tempo,",
     "accent": "solo per te."
   },
-  "subtitle": "Massaggi rilassanti e cerette delicate, una persona alla volta. Prezzi chiari, prenoti con un messaggio.",
-  "primaryCta": { "label": "Vedi trattamenti e prezzi", "href": "#massaggi" },
-  "secondaryCta": { "label": "Come funziona", "href": "#come-funziona" },
+  "subtitle": "Massaggi e cerette, una persona alla volta. Prezzi chiari, prenoti con un messaggio.",
+  "bookingLabel": "Prenota su WhatsApp",
+  "secondaryCta": {
+    "label": "Come funziona",
+    "href": "#come-funziona"
+  },
+  "priceHooks": {
+    "massages": "Massaggi",
+    "waxing": "Cerette"
+  },
   "facts": [
-    { "label": "Per volta", "value": "1 persona" },
-    { "label": "Listino", "value": "Prezzi chiari" },
-    { "label": "Accesso", "value": "Su appuntamento" }
+    {
+      "label": "Per volta",
+      "value": "1 persona"
+    },
+    {
+      "label": "Listino",
+      "value": "Prezzi chiari"
+    },
+    {
+      "label": "Accesso",
+      "value": "Su appuntamento"
+    }
   ],
   "image": "hero",
   "portrait": {

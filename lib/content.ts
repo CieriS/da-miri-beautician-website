@@ -23,7 +23,7 @@ import siteJson from "@/data/site.json";
 import stepsJson from "@/data/steps.json";
 import testimonialsJson from "@/data/testimonials.json";
 import { resolveAvailability, todayInRome } from "@/lib/disponibilita";
-import { interpolate, resolvePrice } from "@/lib/format";
+import { interpolate, resolvePrice, startingPrice } from "@/lib/format";
 import { resolveIcon } from "@/lib/icons";
 import { resolveChooser } from "@/lib/scelta";
 import type {
@@ -153,16 +153,6 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
     mobileBooking: generalBooking(raw.navigation.mobileBookingLabel),
   };
 
-  const hero: HeroContent = {
-    ...raw.hero,
-    image: resolveImage(raw.hero.image),
-    portrait: {
-      image: resolveImage(raw.hero.portrait.image),
-      name: site.owner,
-      caption: interpolate(raw.hero.portrait.caption, siteValues),
-    },
-  };
-
   const benefits: BenefitsContent = {
     intro: raw.benefits.intro,
     image: resolveImage(raw.benefits.image),
@@ -223,6 +213,38 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
       serviceMessage(raw.services.waxing.bookingService),
       BOOKING_SERVICE.waxing,
     ),
+  };
+
+  const { bookingLabel, priceHooks, ...heroData } = raw.hero;
+  const hero: HeroContent = {
+    ...heroData,
+    booking: generalBooking(bookingLabel),
+    priceHooks: [
+      {
+        label: priceHooks.massages,
+        href: "#massaggi",
+        prefix: labels.priceFromShort,
+        price: startingPrice(
+          massages.items.flatMap((item) => item.variants.map((variant) => variant.price.value)),
+          priceHooks.massages,
+        ),
+      },
+      {
+        label: priceHooks.waxing,
+        href: "#cerette",
+        prefix: labels.priceFromShort,
+        price: startingPrice(
+          waxing.groups.flatMap((group) => group.items.map((item) => item.price.value)),
+          priceHooks.waxing,
+        ),
+      },
+    ],
+    image: resolveImage(raw.hero.image),
+    portrait: {
+      image: resolveImage(raw.hero.portrait.image),
+      name: site.owner,
+      caption: interpolate(raw.hero.portrait.caption, siteValues),
+    },
   };
 
   /** Listino piatto per i dati strutturati: ogni durata e ogni zona è un'offerta. */
