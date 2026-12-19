@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { Glitter } from "@/components/ui/glitter";
 import { hoverSpring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +17,10 @@ interface ButtonProps {
   icon?: ReactNode;
   /** Apre il link in una nuova scheda (WhatsApp, Maps, social). */
   external?: boolean;
-  /** Glitter sulle CTA di prenotazione: `true` in hover, `"ambient"` sempre attivo (mobile). */
+  /**
+   * @deprecated Il glitter è stato rimosso: la prop è ignorata e resta solo finché le
+   * sezioni non smettono di passarla. Da eliminare dopo il merge del nuovo contenuto.
+   */
   glitter?: boolean | "ambient";
   className?: string;
   ariaLabel?: string;
@@ -32,9 +34,9 @@ const variantClasses: Record<ButtonVariant, string> = {
     "border border-foreground/20 bg-transparent text-foreground hover:border-foreground/70 hover:bg-foreground/[0.03]",
 };
 
-/* Altezze minime da 40px (desktop) e 48px (mobile) per target di tocco comodi. */
+/* Altezze minime di 44px (`sm`) e 48px (`md`, `lg`): target di tocco ≥44×44 (WCAG 2.5.5). */
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-10 gap-2 px-4 text-[13px]",
+  sm: "h-11 min-w-11 gap-2 px-4 text-[13px]",
   md: "h-12 gap-2.5 px-6 text-sm",
   lg: "h-12 gap-2 px-5 text-sm sm:h-14 sm:gap-3 sm:px-8 sm:text-[15px]",
 };
@@ -46,7 +48,6 @@ export function Button({
   size = "md",
   icon,
   external = false,
-  glitter = false,
   className,
   ariaLabel,
   onClick,
@@ -68,7 +69,6 @@ export function Button({
         className,
       )}
     >
-      {glitter ? <Glitter variant={glitter === "ambient" ? "ambient" : "hover"} /> : null}
       <span>{children}</span>
       {icon ? (
         <span

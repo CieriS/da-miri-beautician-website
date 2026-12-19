@@ -9,13 +9,16 @@ Sezioni, nell'ordine: Hero → Studio (`#studio`) → Massaggi (`#massaggi`) →
 Come funziona + FAQ (`#come-funziona`) → Recensioni (`#recensioni`) → Contatti (`#contatti`),
 più la barra "Prenota su WhatsApp" fissa su mobile.
 
+Lo stile è sofisticato e minimale, con animazioni calme: sottolineature morbide a onda,
+riflessi leggeri sulle foto e illustrazioni a linea sottile (foglia, goccia d'olio, pietre).
+
 | | |
 |---|---|
 | **Framework** | Next.js 16 (App Router, Turbopack) · React 19 |
 | **Linguaggio** | TypeScript in modalità `strict` |
 | **Styling** | Tailwind CSS v4 (configurazione CSS-first in `app/globals.css`) |
 | **Tema** | `next-themes`: chiaro, scuro o di sistema |
-| **Animazioni** | CSS + IntersectionObserver (rivelazioni, pennellate, tracciati, riflessi, glitter) · Framer Motion (micro-interazioni) |
+| **Animazioni** | CSS + IntersectionObserver (rivelazioni, sottolineature, tracciati, riflessi) · Framer Motion (micro-interazioni) |
 | **Target** | Mobile-first: barra di prenotazione fissa, fisarmonica servizi, caroselli con snap |
 | **Icone** | `lucide-react` |
 | **Font** | Playfair Display (titoli) + Geist (testo), ospitati in locale da `next/font` |
@@ -137,7 +140,7 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   └── utils.ts                 #   cn()
 ├── components/                  # ◆ PRESENTAZIONE: ricevono contenuti già pronti come props
 │   ├── illustrations/
-│   │   └── line-art.tsx         #   Flacone di smalto, lima, unghie a mandorla (SVG tracciati)
+│   │   └── line-art.tsx         #   Foglia, goccia d'olio, pietre impilate (SVG tracciati, aria-hidden)
 │   ├── providers/
 │   │   └── providers.tsx        #   ThemeProvider + MotionConfig
 │   ├── sections/
@@ -145,7 +148,7 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   │   ├── hero.tsx
 │   │   ├── benefits.tsx
 │   │   ├── services.tsx         #   Massaggi: fisarmonica su mobile, card da tablet
-│   │   ├── service-card.tsx     #   Card massaggio con durate e prezzi (VariantPrices)
+│   │   ├── service-card.tsx     #   Card massaggio con durate e prezzi, riflesso leggero
 │   │   ├── waxing.tsx           #   Cerette: listino + un'unica CTA
 │   │   ├── price-list.tsx       #   PriceList: una <table> per gruppo (donna, uomo, pacchetti)
 │   │   ├── how-it-works.tsx     #   "Come funziona": Steps + Faq
@@ -156,20 +159,19 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   │   ├── contact.tsx          #   Footer: CTA, orari, card "Dove" (niente indirizzo né mappa)
 │   │   └── mobile-booking-bar.tsx # Barra "Prenota su WhatsApp" fissa su mobile
 │   └── ui/
-│       ├── accent.tsx           #   Parola in evidenza con pennellata di smalto
-│       ├── button.tsx           #   Bottone-link con spring e glitter (hover o ambient)
+│       ├── accent.tsx           #   Parola in evidenza con sottolineatura morbida
+│       ├── button.tsx           #   Bottone-link con spring; `sm` alto 44px (area di tocco)
 │       ├── carousel-track.tsx   #   Carosello con snap su mobile, griglia da tablet
 │       ├── container.tsx
-│       ├── glitter.tsx          #   Particelle glitter
-│       ├── graded-image.tsx     #   next/image + color grading + riflesso top coat
+│       ├── graded-image.tsx     #   next/image + color grading + riflesso leggero
 │       ├── hover-card.tsx
-│       ├── logo.tsx             #   Logo con colpo di pennello
+│       ├── logo.tsx             #   Logo con tratto disegnato
 │       ├── reveal.tsx           #   Rivelazione allo scroll resiliente (Stagger, FadeUp, Reveal)
 │       ├── rich-title.tsx       #   Rende i titoli { text, accent }
 │       ├── section-heading.tsx  #   Eyebrow, titolo, descrizione, illustrazione
 │       └── theme-toggle.tsx
 ├── app/
-│   ├── globals.css              #   Design tokens, tipografia, effetti a tema
+│   ├── globals.css              #   Design tokens, tipografia, effetti
 │   ├── layout.tsx               #   Font, metadata SEO da data/site.json
 │   └── page.tsx                 #   Composizione: collega contenuti e sezioni
 ├── next.config.ts               #   Domini autorizzati per le immagini remote
@@ -202,7 +204,7 @@ I JSON non contengono logica, ma possono usare:
 
 - **riferimenti**: `"image": "hero"` punta a una chiave di `data/images.json`; `"icon": "gem"` punta a un'icona registrata in `lib/icons.ts`;
 - **segnaposto**: `"Fondatrice di {brand}"`, sostituiti dal loader (elenco completo al §8.3);
-- **titoli con enfasi**: `{ "text": "Non un salone.", "accent": "Il tuo momento." }`. La parte `accent` è in corsivo, con la pennellata di smalto.
+- **titoli con enfasi**: `{ "text": "Non un salone.", "accent": "Il tuo momento." }`. La parte `accent` è in corsivo, con la sottolineatura morbida.
 
 ### 3.2 `lib/`: come si elaborano
 
@@ -231,7 +233,7 @@ La pagina è **statica** (`○ /` in `next build`). Solo le parti interattive so
 
 | Componente | Tipo | Perché |
 |---|---|---|
-| `sections/*` (tranne header e card), `ui/container`, `ui/section-heading`, `ui/rich-title`, `ui/graded-image`, `ui/glitter` | Server | Markup statico |
+| `sections/*` (tranne header e card), `ui/container`, `ui/section-heading`, `ui/rich-title`, `ui/graded-image` | Server | Markup statico |
 | `providers/providers.tsx` | **Client** | Context di tema e motion |
 | `sections/header.tsx` | **Client** | Scroll, menu mobile, tasto Esc |
 | `sections/service-card.tsx`, `ui/button.tsx`, `ui/hover-card.tsx` | **Client** | Spring in hover e tap |
@@ -251,11 +253,10 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 |---|---|---|---|
 | **Ingresso della hero** | Titolo, testo, CTA e dati rapidi | CSS `@keyframes rise` in sequenza: parte al primo paint, senza JavaScript | `.hero-rise` |
 | **Fade-up con stagger** | Tutti i blocchi, allo scroll | IntersectionObserver + transizioni CSS | `components/ui/reveal.tsx`, `[data-reveal]` |
-| **Pennellata di smalto** | Sotto le parole in evidenza dei titoli | `background-size` di un pennello SVG; `box-decoration-break: clone` la ripete su ogni riga | `components/ui/accent.tsx`, `.brush-accent` |
-| **Colpo di pennello del logo** | Sotto "Miri", ridisegnato in hover | `stroke-dashoffset` con `pathLength="1"` | `components/ui/logo.tsx`, `.logo-swash` |
-| **Illustrazioni line-art** | Flacone (servizi), lima (vantaggi), unghie (galleria) | `stroke-dashoffset`, tracciati in sequenza | `components/illustrations/line-art.tsx`, `.draw-path` |
-| **Riflesso top coat** | Foto e card servizi | Desktop: in hover. Touch: passa da solo quando la foto compare | `.gloss-sweep` in `globals.css` |
-| **Glitter** | CTA di prenotazione | Desktop: in hover e focus. Mobile: scintillio periodico sulla barra fissa e nel menu (`glitter="ambient"`) | `components/ui/glitter.tsx`, `.glitter` |
+| **Sottolineatura morbida** | Sotto le parole in evidenza dei titoli | `background-size` di un'onda SVG; `box-decoration-break: clone` la ripete su ogni riga | `components/ui/accent.tsx`, `.stroke-accent` |
+| **Tratto del logo** | Sotto "Miri", ridisegnato in hover | `stroke-dashoffset` con `pathLength="1"` | `components/ui/logo.tsx`, `.logo-swash` |
+| **Illustrazioni line-art** | Foglia, goccia d'olio, pietre (intestazioni di sezione) | `stroke-dashoffset`, tracciati in sequenza | `components/illustrations/line-art.tsx`, `.draw-path` |
+| **Riflesso leggero** | Foto e card servizi | Desktop: in hover. Touch: passa da solo quando la foto compare | `.sheen-sweep` in `globals.css` |
 | **Micro-interazioni** | Bottoni, card, switch del tema, menu | Framer Motion `whileHover` / `whileTap` / `AnimatePresence` | `lib/motion.ts` → `hoverSpring` |
 
 ### Contenuti sempre visibili (anche senza JavaScript)
@@ -267,16 +268,16 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 
 ### Scelte di prestazioni e accessibilità
 
-- Riflesso, glitter, pennellate e tracciati sono **solo CSS** e animano proprietà leggere (`translate`, `scale`, `opacity`, `stroke-dashoffset`).
+- Riflesso, sottolineature e tracciati sono **solo CSS** e animano proprietà leggere (`translate`, `scale`, `opacity`, `stroke-dashoffset`).
 - L'immagine della hero (LCP) non ha animazione d'ingresso.
-- Con **"Riduci movimento"** attivo: niente traslazioni, riflessi o glitter; restano dissolvenze brevi, pennellate e tracciati.
+- Con **"Riduci movimento"** attivo: niente traslazioni né riflessi; restano dissolvenze brevi, sottolineature e tracciati già completi (senza animazione).
 - Su **touch screen** i contenuti rivelati in hover su desktop sono sempre visibili (variante `can-hover:`).
 
 ### Esperienza mobile (target principale)
 
 | Elemento | Comportamento su smartphone | File |
 |---|---|---|
-| **Barra di prenotazione** | Fissa in basso nella zona del pollice, con glitter discreto. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
+| **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
 | **Header e menu** | Solo logo, tema e menu (target da 44px). Il menu è a tutto schermo, con voci grandi e CTA WhatsApp in fondo | `sections/header.tsx` |
 | **Hero** | Due CTA sulla stessa riga, immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
@@ -288,11 +289,10 @@ La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) 
 
 ### Personalizzare
 
-- **Aggiungere un'illustrazione a una sezione**: `ornament={<LineArt name="polish" className="w-16" />}` su `<SectionHeading>`. I nomi disponibili sono `polish`, `file` e `nails`.
+- **Aggiungere un'illustrazione a una sezione**: `ornament={<LineArt name="leaf" className="w-16" />}` su `<SectionHeading>`. I nomi disponibili sono `leaf`, `oil` e `stones`. Le illustrazioni sono sempre decorative (`aria-hidden`).
 - **Creare una nuova illustrazione**: aggiungi una voce in `illustrations` dentro `line-art.tsx`, con `viewBox`, `strokeWidth` e l'elenco dei `paths` (disegnati nell'ordine dell'array).
-- **Glitter su un altro bottone**: `<Button glitter …>`.
-- **Riflesso su una nuova card**: la card deve avere la classe `group` e `position: relative`; aggiungi `<span aria-hidden className="gloss-sweep" />` come primo figlio.
-- **Velocità**: durate e curve sono in `lib/motion.ts` (`softSpring`, `hoverSpring`, `BRUSH_EASE`) e nei blocchi `.gloss-sweep` e `.glitter-particle` di `globals.css`.
+- **Riflesso su una nuova card**: la card deve avere la classe `group` e `position: relative`; aggiungi `<span aria-hidden className="sheen-sweep" />` come primo figlio.
+- **Velocità**: durate e curve sono in `lib/motion.ts` (`softSpring`, `hoverSpring`, `BRUSH_EASE`) e nei blocchi `.sheen-sweep`, `.stroke-accent` e `.draw-path` di `globals.css` (curve `--ease-soft`, `--ease-stroke`).
 
 ---
 
@@ -326,18 +326,17 @@ Il blocco `@theme inline` genera le utility Tailwind corrispondenti (`bg-accent`
 l'esadecimale**: tutte le sezioni si aggiornano.
 
 > `--accent-ink` esiste perché il nude `#D4A373` su `#FAFAFA` ha un contrasto di circa 2,2:1,
-> troppo basso per i testi piccoli. Se cambi `--accent`, scegli un `--accent-ink` con
+> troppo basso per i testi piccoli e per il contorno del focus (che infatti usa `--accent-ink`). Se cambi `--accent`, scegli un `--accent-ink` con
 > contrasto ≥ 4,5:1 sullo sfondo ([WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)).
 
-### 5.2 Colori degli effetti a tema
+### 5.2 Colori degli effetti
 
 | Token | Effetto |
 |---|---|
-| `--brush-stroke` | SVG del pennello (data URI). Cambia `fill` (`%23` + esadecimale) e `fill-opacity` per colore e intensità. |
-| `--gloss-strong`, `--gloss-soft` | Luminosità del riflesso top coat |
-| `--glitter-a`, `--glitter-b` | Sfumatura delle particelle glitter |
+| `--accent-stroke` | SVG dell'onda sotto le parole in evidenza (data URI). Cambia `stroke` (`%23` + esadecimale) e `stroke-opacity` per colore e intensità. |
+| `--sheen-strong`, `--sheen-soft` | Luminosità del riflesso leggero sulle foto |
 
-> Nel data URI il `#` va scritto `%23`: per esempio `fill='%23d4a373'`.
+> Nel data URI il `#` va scritto `%23`: per esempio `stroke='%23d4a373'`.
 
 ### 5.3 Color grading delle immagini
 
@@ -511,7 +510,7 @@ I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Mirian
 
 ### 8.3 Altre regole per i campi
 
-- **Titoli**: `{ "text": "…", "accent": "…" }`. `accent` è opzionale e va in corsivo.
+- **Titoli**: `{ "text": "…", "accent": "…" }`. `accent` è opzionale e riceve corsivo e sottolineatura morbida.
 - **Icone dei vantaggi**: `"icon"` accetta `droplets`, `gem`, `hand`, `heart`, `leaf`, `shield-check`, `sparkles`, `star`. Per aggiungerne altre, registrale in `lib/icons.ts` (catalogo su [lucide.dev/icons](https://lucide.dev/icons)).
 - **FAQ**: in `steps.json` → `faq.items`, `{ "id", "question", "answer" }`; lista vuota = FAQ nascoste.
 - **Instagram**: in `site.json` `"instagramUrl": "https://instagram.com/…"` mostra il link nel footer; `null` lo nasconde.
@@ -607,7 +606,7 @@ Autorizza il dominio in `next.config.ts` (§6.4) e riavvia il server.
 **Il numero WhatsApp non si aggiorna in produzione**
 Le variabili `NEXT_PUBLIC_*` si leggono a build time: rifai il deploy.
 
-**Glitter e riflessi non si vedono**
+**I riflessi non si vedono**
 Sono effetti di hover: non compaiono su touch screen né con "Riduci movimento" attivo, per scelta.
 
 ## Git hooks

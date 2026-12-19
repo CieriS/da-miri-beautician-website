@@ -39,12 +39,10 @@
   );
   --image-overlay-blend: soft-light;
 
-  /* Animazioni a tema: pennellata, riflesso top coat, glitter */
-  --brush-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M6 72C62 64 150 61 232 63s128 4 162-1c5 5 3 13-4 16-56 9-142 9-210 9S46 92 12 91C3 89 0 78 6 72z' fill='%23d4a373' fill-opacity='.42'/%3E%3Cpath d='M44 71c84-5 192-6 296-3' fill='none' stroke='%23fff' stroke-opacity='.6' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  --gloss-strong: rgb(255 255 255 / 0.55);
-  --gloss-soft: rgb(255 255 255 / 0.16);
-  --glitter-a: #f6e3cc;
-  --glitter-b: #c28a55;
+  /* Effetti sobri: sottolineatura morbida a onda e riflesso leggero */
+  --accent-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M4 92c48-8 96-8 144-2s96 6 144 0 72-6 104-3' fill='none' stroke='%23d4a373' stroke-opacity='.55' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sheen-strong: rgb(255 255 255 / 0.32);
+  --sheen-soft: rgb(255 255 255 / 0.08);
 }
 
 /* ───────────────────────── Design tokens · Dark ────────────────────────── */
@@ -66,11 +64,9 @@
   );
   --image-overlay-blend: normal;
 
-  --brush-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M6 72C62 64 150 61 232 63s128 4 162-1c5 5 3 13-4 16-56 9-142 9-210 9S46 92 12 91C3 89 0 78 6 72z' fill='%23e6ccb2' fill-opacity='.26'/%3E%3Cpath d='M44 71c84-5 192-6 296-3' fill='none' stroke='%23fff' stroke-opacity='.22' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
-  --gloss-strong: rgb(255 244 232 / 0.3);
-  --gloss-soft: rgb(255 244 232 / 0.08);
-  --glitter-a: #fff6ea;
-  --glitter-b: #e6ccb2;
+  --accent-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M4 92c48-8 96-8 144-2s96 6 144 0 72-6 104-3' fill='none' stroke='%23e6ccb2' stroke-opacity='.4' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E");
+  --sheen-strong: rgb(255 244 232 / 0.16);
+  --sheen-soft: rgb(255 244 232 / 0.04);
 }
 
 @theme inline {
@@ -88,8 +84,8 @@
 
   /* Uscita morbida e sovrasmorzata */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Gesto del pennello: partenza e arrivo lenti, stesura decisa al centro */
-  --ease-brush: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Tratto disegnato: partenza e arrivo lenti, stesura decisa al centro */
+  --ease-stroke: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* ───────────────────────────── Tipografia ──────────────────────────────── */
@@ -147,8 +143,9 @@
     color: var(--accent-foreground);
   }
 
+  /* `--accent-ink`: almeno 3:1 sullo sfondo in entrambi i temi (WCAG 1.4.11). */
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-ink);
     outline-offset: 3px;
   }
 }
@@ -203,9 +200,11 @@
     animation-delay: calc(var(--i, 0) * 60ms + 60ms);
   }
 
-  /* ─────────── Pennellata di smalto sotto le parole in evidenza ─────────── */
+  /* ───────────── Sottolineatura morbida sotto le parole in evidenza ─────────────
+   * `.brush-accent` è un alias temporaneo per le sezioni non ancora migrate. */
+  .stroke-accent,
   .brush-accent {
-    background-image: var(--brush-stroke);
+    background-image: var(--accent-stroke);
     background-repeat: no-repeat;
     background-position: left bottom;
     background-size: 100% 100%;
@@ -215,17 +214,17 @@
     margin-inline: -0.06em;
   }
 
-  .hero-rise .brush-accent {
-    animation: brush-in 1.2s var(--ease-brush) both;
+  .hero-rise :is(.stroke-accent, .brush-accent) {
+    animation: stroke-in 1.2s var(--ease-stroke) both;
     animation-delay: calc(var(--i, 0) * 110ms + 700ms);
   }
 
-  [data-reveal="hidden"] .brush-accent {
+  [data-reveal="hidden"] :is(.stroke-accent, .brush-accent) {
     background-size: 0% 100%;
   }
 
-  [data-reveal="visible"] .brush-accent {
-    transition: background-size 1.2s var(--ease-brush);
+  [data-reveal="visible"] :is(.stroke-accent, .brush-accent) {
+    transition: background-size 1.2s var(--ease-stroke);
     transition-delay: calc(var(--reveal-i, 0) * 90ms + 450ms);
   }
 
@@ -242,17 +241,19 @@
 
   [data-reveal="visible"] .draw-path {
     transition:
-      stroke-dashoffset 1.4s var(--ease-brush),
+      stroke-dashoffset 1.4s var(--ease-stroke),
       opacity 0.01s linear;
     transition-delay: calc(var(--draw-i, 0) * 160ms + 150ms);
   }
 
   .logo-swash {
     stroke-dasharray: 1;
-    animation: draw-in 1s var(--ease-brush) 0.5s both;
+    animation: draw-in 1s var(--ease-stroke) 0.5s both;
   }
 
-  /* ─────────────────────── Riflesso "top coat" ─────────────────────── */
+  /* ───────────────────── Riflesso leggero sulle foto ─────────────────────
+   * `.gloss-sweep` è un alias temporaneo per le sezioni non ancora migrate. */
+  .sheen-sweep,
   .gloss-sweep {
     position: absolute;
     inset: 0;
@@ -261,6 +262,7 @@
     pointer-events: none;
   }
 
+  .sheen-sweep::before,
   .gloss-sweep::before {
     content: "";
     position: absolute;
@@ -268,42 +270,12 @@
     background: linear-gradient(
       105deg,
       transparent 38%,
-      var(--gloss-strong) 48%,
-      var(--gloss-soft) 53%,
+      var(--sheen-strong) 48%,
+      var(--sheen-soft) 53%,
       transparent 62%
     );
     opacity: 0;
     translate: -70% 0;
-  }
-
-  /* ───────────────────────── Glitter sulle CTA ───────────────────────── */
-  .glitter {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.5s var(--ease-soft);
-  }
-
-  .glitter-particle {
-    position: absolute;
-    translate: -50% -50%;
-    background: linear-gradient(135deg, var(--glitter-a), var(--glitter-b));
-    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-    opacity: 0;
-    scale: 0;
-    animation: twinkle 1.6s var(--ease-soft) infinite paused;
-  }
-
-  /* Variante per mobile: scintilla da sola, a intervalli lunghi e discreti. */
-  .glitter--ambient {
-    opacity: 1;
-  }
-
-  .glitter--ambient .glitter-particle {
-    animation-name: twinkle-ambient;
-    animation-duration: 4.2s;
-    animation-play-state: running;
   }
 
   /* ───────────────── Servizi su mobile: fisarmonica animata ───────────────── */
@@ -333,35 +305,25 @@
     }
 
     .logo-link:hover .logo-swash {
-      animation: draw-in-again 0.8s var(--ease-brush) both;
+      animation: draw-in-again 0.8s var(--ease-stroke) both;
     }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .group:hover .gloss-sweep::before {
+    .group:hover :is(.sheen-sweep, .gloss-sweep)::before {
       opacity: 1;
       translate: 70% 0;
       transition:
         translate 1.3s var(--ease-soft),
         opacity 0.2s linear;
     }
-
-    .group:hover .glitter,
-    .group:focus-visible .glitter {
-      opacity: 1;
-    }
-
-    .group:hover .glitter-particle,
-    .group:focus-visible .glitter-particle {
-      animation-play-state: running;
-    }
   }
 
   /* ─────────── Touch: il riflesso passa da solo quando la foto compare ─────────── */
   @media (hover: none) and (prefers-reduced-motion: no-preference) {
-    [data-reveal="visible"] .gloss-sweep::before,
-    .hero-sheen .gloss-sweep::before {
-      animation: gloss-pass 1.8s var(--ease-soft) both;
+    [data-reveal="visible"] :is(.sheen-sweep, .gloss-sweep)::before,
+    .hero-sheen :is(.sheen-sweep, .gloss-sweep)::before {
+      animation: sheen-pass 1.8s var(--ease-soft) both;
       animation-delay: calc(var(--reveal-i, 0) * 120ms + 700ms);
     }
   }
@@ -379,8 +341,18 @@
       transform: none;
     }
 
-    .glitter--ambient {
-      display: none;
+    :is(.stroke-accent, .brush-accent),
+    [data-reveal] :is(.stroke-accent, .brush-accent) {
+      animation: none;
+      transition: none;
+      background-size: 100% 100%;
+    }
+
+    .draw-path,
+    [data-reveal] .draw-path {
+      transition: none;
+      stroke-dashoffset: 0;
+      opacity: 1;
     }
   }
 }
@@ -405,7 +377,7 @@
   }
 }
 
-@keyframes brush-in {
+@keyframes stroke-in {
   from {
     background-size: 0% 100%;
   }
@@ -433,7 +405,7 @@
   }
 }
 
-@keyframes gloss-pass {
+@keyframes sheen-pass {
   0% {
     opacity: 0;
     translate: -70% 0;
@@ -444,44 +416,5 @@
   100% {
     opacity: 1;
     translate: 70% 0;
-  }
-}
-
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0;
-    scale: 0;
-    rotate: 0deg;
-  }
-  40% {
-    opacity: 1;
-    scale: 1;
-    rotate: 45deg;
-  }
-  70% {
-    opacity: 0.7;
-    scale: 0.55;
-    rotate: 90deg;
-  }
-}
-
-@keyframes twinkle-ambient {
-  0%,
-  34%,
-  100% {
-    opacity: 0;
-    scale: 0;
-    rotate: 0deg;
-  }
-  12% {
-    opacity: 1;
-    scale: 1;
-    rotate: 45deg;
-  }
-  22% {
-    opacity: 0.6;
-    scale: 0.5;
-    rotate: 90deg;
   }
 }
