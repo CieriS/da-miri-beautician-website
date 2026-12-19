@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { AvailabilityNote } from "@/components/sections/availability-note";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { GradedImage } from "@/components/ui/graded-image";
@@ -11,7 +12,8 @@ import { cssVars } from "@/lib/utils";
  * L'ingresso della hero è in puro CSS (`.hero-rise`): parte al primo paint, senza
  * attendere JavaScript, così su mobile e con rete lenta il testo è subito leggibile.
  */
-export function Hero({ content }: { content: HeroContent }) {
+/** `availability`: riga di data/disponibilita.json già filtrata al build (`null` = niente). */
+export function Hero({ content, availability = null }: { content: HeroContent; availability?: string | null }) {
   const { eyebrow, title, subtitle, primaryCta, secondaryCta, facts, image, portrait } = content;
 
   return (
@@ -51,6 +53,12 @@ export function Hero({ content }: { content: HeroContent }) {
               {secondaryCta.label}
             </Button>
           </div>
+
+          {availability ? (
+            <div className="hero-rise mt-4" style={cssVars({ "--i": 3 })}>
+              <AvailabilityNote text={availability} />
+            </div>
+          ) : null}
         </div>
 
         {/* Immagine LCP: nessuna animazione d'ingresso; su touch riceve un riflesso "top coat". */}

@@ -72,7 +72,11 @@ test.describe("Disponibilità della settimana", () => {
     const note = page.locator("[data-availability]");
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date());
     const visible = disponibilita.attiva && today <= disponibilita.scadenza;
-    if (visible) await expect(note).toHaveText(disponibilita.testo);
+    if (visible) {
+      await expect(note).toHaveText(disponibilita.testo);
+      // Accanto alle CTA della hero, prima della foto.
+      await expect(page.locator("#top [data-availability]")).toHaveCount(1);
+    }
     else await expect(note).toHaveCount(0);
   });
 

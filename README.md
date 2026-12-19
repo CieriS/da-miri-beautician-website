@@ -150,7 +150,7 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   ├── sections/
 │   │   ├── header.tsx           #   Navigazione, tema, CTA, menu mobile
 │   │   ├── hero.tsx
-│   │   ├── choose-treatment.tsx #   Sotto la hero: disponibilità + "Scegli in 3 tocchi"
+│   │   ├── choose-treatment.tsx #   Sotto la hero: "Scegli in 3 tocchi"
 │   │   ├── chooser.tsx          #   Percorso a pulsanti (aria-pressed, risultato aria-live)
 │   │   ├── availability-note.tsx #  Riga della disponibilità (nulla se spenta o scaduta)
 │   │   ├── benefits.tsx
@@ -289,8 +289,8 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 |---|---|---|
 | **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
 | **Header e menu** | Solo logo, tema e menu (target da 44px). Il menu è a tutto schermo, con voci grandi e CTA WhatsApp in fondo | `sections/header.tsx` |
-| **Hero** | Due CTA sulla stessa riga, immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
-| **Scegli in 3 tocchi** | Subito dopo la hero: riga di disponibilità, poi pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
+| **Hero** | Due CTA sulla stessa riga, sotto la riga di disponibilità (se attiva), immagine subito sotto, dati rapidi dopo l'immagine | `sections/hero.tsx` |
+| **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; si apre un trattamento alla volta, con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
@@ -492,7 +492,7 @@ fallisce se un prezzo, una durata o un contatto compare scritto in `components/`
 | Nome, SEO, orari, P.IVA, Instagram, fascia di prezzo | `data/site.json` |
 | Menu, "Prenota", etichette accessibili | `data/navigation.json` |
 | Titolo, sottotitolo, CTA e dati rapidi della hero | `data/hero.json` |
-| **Disponibilità della settimana** (riga sotto la hero) | **`data/disponibilita.json`** (§8.7) |
+| **Disponibilità della settimana** (riga sotto le CTA della hero) | **`data/disponibilita.json`** (§8.7) |
 | "Scegli in 3 tocchi": domande, scelte e trattamento proposto | `data/scelta.json` (§8.8) |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |
 | **Listino**: voci, durate e prezzi di massaggi e cerette (donna, uomo, pacchetti) | **`data/listino.json`** |

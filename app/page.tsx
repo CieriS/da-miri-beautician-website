@@ -35,8 +35,8 @@ export default function Home() {
       />
       <Header content={navigation} />
       <main>
-        <Hero content={hero} />
-        <ChooseTreatment content={chooser} availability={availability} />
+        <Hero content={hero} availability={availability} />
+        <ChooseTreatment content={chooser} />
         <Benefits content={benefits} />
         <Services content={massages} />
         <Waxing content={waxing} />
