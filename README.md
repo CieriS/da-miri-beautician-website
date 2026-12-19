@@ -68,7 +68,7 @@ cp .env.example .env.local
 | Variabile | Descrizione |
 |---|---|
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Numero WhatsApp internazionale, **solo cifre** (es. `393471234567`). Ha la precedenza su `data/site.json`. |
-| `NEXT_PUBLIC_SITE_URL` | URL pubblico (es. `https://www.damiri.it`) per canonical, Open Graph e dati strutturati. Ha la precedenza su `data/site.json`. |
+| `NEXT_PUBLIC_SITE_URL` | URL pubblico per canonical, sitemap, robots, Open Graph e dati strutturati (oggi `https://damiri.vercel.app`). Ha la precedenza su `data/site.json`. |
 
 Senza `.env.local` vengono usati i valori di `data/site.json`.
 
@@ -613,8 +613,14 @@ massaggio oppure `ceretta`, come nelle sezioni del listino.
 | `app/opengraph-image.tsx` | Immagine social 1200 × 630 "Da Miri — Massaggi e cerette" (`og:image` e `twitter:image`) |
 | `components/analytics/whatsapp-tracking.tsx` | Evento Vercel Analytics `whatsapp_click` con proprietà `service` |
 
-Tutti gli URL assoluti partono da `site.url` (`NEXT_PUBLIC_SITE_URL` o `data/site.json`): in produzione
-deve valere `https://damiri.vercel.app`, altrimenti sitemap e `og:image` puntano a `localhost`.
+Tutti gli URL assoluti partono da `site.url` (`NEXT_PUBLIC_SITE_URL` o `data/site.json`).
+
+**Decisione (2026-12-19): l'URL pubblico sta in due posti.** `data/site.json` → `url` vale
+`https://damiri.vercel.app`, così ogni build (anche `npm run build && npm run start` in locale) produce
+canonical, sitemap e `og:image` corretti; su Vercel `NEXT_PUBLIC_SITE_URL` vale lo stesso indirizzo
+e prevale sul JSON, così si cambia dominio senza toccare il codice. Scartato: solo variabile d'ambiente
+(le build locali puntavano a `localhost`) e solo JSON (cambiare dominio richiederebbe un commit).
+Quando si collega un dominio proprio, aggiornare **entrambi** con lo stesso valore.
 
 **Evento WhatsApp**: un solo listener delegato intercetta i clic sui link `wa.me` / `api.whatsapp.com`
 e invia `service` = attributo `data-service` del link, oppure `generale` se manca. Per tracciare un
@@ -639,7 +645,7 @@ npm run start
 ## 10. Checklist prima del lancio
 
 - [ ] `NEXT_PUBLIC_WHATSAPP_NUMBER` impostato e link testato da smartphone
-- [ ] `NEXT_PUBLIC_SITE_URL` con il dominio definitivo
+- [ ] `NEXT_PUBLIC_SITE_URL` su Vercel e `url` in `data/site.json` con lo stesso dominio definitivo
 - [ ] Orari e **P.IVA** reali in `data/site.json`
 - [ ] Risposta rapida con l'indirizzo configurata su WhatsApp Business (§7.5)
 - [ ] Foto reali in `data/images.json`, con il **ritratto di Miriana** in `portrait`
