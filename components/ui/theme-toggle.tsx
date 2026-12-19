@@ -28,7 +28,8 @@ export function ThemeToggle({ label, className }: ThemeToggleProps) {
       aria-label={label}
       title={label}
       className={cn(
-        "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-foreground transition-colors duration-500 hover:border-foreground/40 active:bg-foreground/5 md:size-10",
+        /* In px: target di tocco di 44px che non cresce col testo ingrandito (header a 320px). */
+        "relative inline-flex size-[44px] shrink-0 items-center justify-center rounded-full border border-border text-foreground transition-colors duration-500 hover:border-foreground/40 active:bg-foreground/5 md:size-[40px]",
         className,
       )}
     >

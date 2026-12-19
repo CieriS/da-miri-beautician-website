@@ -309,6 +309,13 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
 
+**Mai scroll orizzontale**, anche con il testo ingrandito dal telefono (125% e 150%) e da 320px
+in su: i bottoni vanno a capo (`ui/button.tsx`), le colonne con testo usano `minmax(0,1fr)`,
+le parole troppo lunghe si spezzano (`overflow-wrap` sul `body`), l'header cresce in altezza
+invece di sporgere e le sue icone restano a 44px. Nessun `overflow-x: hidden`/`clip` sulla
+pagina: nasconderebbe il contenuto invece di adattarlo. Lo verifica `e2e/overflow.e2e.ts`
+(320–1280px, chiaro e scuro, con e senza "Riduci movimento", scroll fino in fondo).
+
 La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
 `data-booking-bar="hide"` (sezione contatti): spostandoli si cambia il punto in cui compare o sparisce.
 

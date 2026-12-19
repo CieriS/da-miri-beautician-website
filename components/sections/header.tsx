@@ -44,11 +44,12 @@ export function Header({ content }: { content: NavigationContent }) {
         !menuOpen && !scrolled && "border-transparent bg-transparent",
       )}
     >
-      <Container className="flex h-16 items-center justify-between gap-3 lg:h-20">
+      {/* Altezze minime e nav che va a capo: con il testo ingrandito l'header cresce invece di sporgere. */}
+      <Container className="flex min-h-16 items-center justify-between gap-3 lg:min-h-20">
         <Logo {...logo} />
 
-        <nav aria-label={labels.mainNav} className="hidden md:block">
-          <ul className="flex items-center gap-7 lg:gap-9">
+        <nav aria-label={labels.mainNav} className="hidden min-w-0 md:block">
+          <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-1 lg:gap-x-9">
             {links.map((link) => (
               <li key={link.href}>
                 <a
@@ -62,7 +63,7 @@ export function Header({ content }: { content: NavigationContent }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <ThemeToggle label={labels.themeToggle} />
           {/* Su mobile la prenotazione vive nella barra fissa in basso e nel menu. */}
           <div className="hidden md:block">
@@ -74,7 +75,7 @@ export function Header({ content }: { content: NavigationContent }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? labels.closeMenu : labels.openMenu}
-            className="inline-flex size-11 items-center justify-center rounded-full border border-border transition-colors active:bg-foreground/5 md:hidden"
+            className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full border border-border transition-colors active:bg-foreground/5 md:hidden"
           >
             {menuOpen ? (
               <X aria-hidden className="size-[1.1rem]" strokeWidth={1.5} />
