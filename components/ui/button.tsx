@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
-import { hoverSpring, magnetOffset } from "@/lib/motion";
+import { hoverSpring, magnetOffset, tapPress } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "accent" | "secondary";
@@ -41,10 +41,10 @@ function useFinePointer(enabled: boolean): boolean {
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-foreground text-background hover:bg-foreground/85",
-  accent: "bg-accent text-accent-foreground hover:bg-accent/85",
+  primary: "bg-foreground text-background hover:bg-foreground/85 active:bg-foreground/75",
+  accent: "bg-accent text-accent-foreground hover:bg-accent/85 active:bg-accent/75",
   secondary:
-    "border border-foreground/20 bg-transparent text-foreground hover:border-foreground/70 hover:bg-foreground/[0.03]",
+    "border border-foreground/20 bg-transparent text-foreground hover:border-foreground/70 hover:bg-foreground/[0.03] active:bg-foreground/[0.08]",
 };
 
 /* Altezze minime di 44px (`sm`) e 48px (`md`, `lg`): target di tocco ≥44×44 (WCAG 2.5.5). */
@@ -93,10 +93,10 @@ export function Button({
       style={magnetOn ? { x, y } : undefined}
       onPointerMove={magnetOn ? onPointerMove : undefined}
       onPointerLeave={magnetOn ? onPointerLeave : undefined}
-      whileTap={{ scale: 0.97 }}
+      whileTap={tapPress(0.95, reduceMotion)}
       transition={hoverSpring}
       className={cn(
-        "group relative inline-flex max-w-full shrink-0 items-center justify-center rounded-full text-center leading-snug font-medium tracking-[0.01em] text-balance transition-colors duration-500 ease-soft",
+        "group relative inline-flex max-w-full shrink-0 items-center justify-center rounded-full text-center leading-snug font-medium tracking-[0.01em] text-balance transition-colors duration-500 ease-soft active:duration-75",
         variantClasses[variant],
         sizeClasses[size],
         className,

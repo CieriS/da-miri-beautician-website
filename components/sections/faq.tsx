@@ -9,7 +9,7 @@ export function Faq({ title, items }: { title: string; items: FaqItem[] }) {
       <div className="mt-6 border-t border-border">
         {items.map((item) => (
           <details key={item.id} className="group border-b border-border">
-            <summary className="press press-soft flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+            <summary className="press press-soft flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 active:bg-foreground/[0.05] [&::-webkit-details-marker]:hidden">
               <span className="font-medium text-pretty">{item.question}</span>
               <Plus
                 aria-hidden

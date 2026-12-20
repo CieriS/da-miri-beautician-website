@@ -276,17 +276,24 @@
   }
 
   /* ───────────────── Servizi su mobile: fisarmonica animata ───────────────── */
-  @supports selector(::details-content) {
-    .service-accordion::details-content {
-      block-size: 0;
-      overflow-y: clip;
-      transition:
-        block-size 0.55s var(--ease-soft),
-        content-visibility 0.55s allow-discrete;
-    }
+  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .service-accordion {
+        /* Senza, `block-size` non si anima verso `auto` e l'apertura scatta. */
+        interpolate-size: allow-keywords;
+      }
 
-    .service-accordion[open]::details-content {
-      block-size: auto;
+      .service-accordion::details-content {
+        block-size: 0;
+        overflow-y: clip;
+        transition:
+          block-size 0.55s var(--ease-soft),
+          content-visibility 0.55s allow-discrete;
+      }
+
+      .service-accordion[open]::details-content {
+        block-size: auto;
+      }
     }
   }
 
@@ -714,12 +721,13 @@
 /*
  * Pressione al tocco (`.press`): fuori dai layer perché deve prevalere sulle utility
  * `transition-colors` degli stessi elementi, di cui riprende i colori.
+ * Si preme quasi subito e torna con calma: così si vede anche un tocco brevissimo.
  * Solo `scale` (nessun reflow); con "Riduci movimento" non si applica.
  */
 @media (prefers-reduced-motion: no-preference) {
   .press {
     transition:
-      scale 0.2s var(--ease-soft),
+      scale 0.45s var(--ease-soft),
       color 0.3s var(--ease-soft),
       background-color 0.3s var(--ease-soft),
       border-color 0.3s var(--ease-soft);
@@ -727,10 +735,11 @@
 
   .press:active {
     scale: 0.95;
+    transition-duration: 0.05s;
   }
 
   /* Righe larghe (fisarmonica, FAQ): pressione più lieve per non "saltare". */
   .press-soft:active {
-    scale: 0.985;
+    scale: 0.97;
   }
 }
