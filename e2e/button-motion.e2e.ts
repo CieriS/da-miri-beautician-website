@@ -227,6 +227,19 @@ test.describe("con animazioni", () => {
     expect(await item.evaluate((element) => element.getAnimations().length)).toBe(0);
   });
 
+  test("una domanda frequente si apre e si chiude in modo graduale", async ({ page }) => {
+    await page.goto("/");
+    const item = page.locator("details:not(#massaggi details)").last();
+    await item.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    await waitForStill(item);
+    for (const open of [true, false]) {
+      const { before, after, between } = await recordToggle(item, () => item.locator("summary").tap());
+      expect(await item.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(open);
+      expect(between.length).toBeGreaterThanOrEqual(5);
+      expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+    }
+  });
+
   test("aprire un massaggio fa entrare il contenuto", async ({ page }) => {
     await page.goto("/");
     expect(await openSecondMassage(page)).toContain("expand-in");

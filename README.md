@@ -167,7 +167,7 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   │   └── mobile-booking-bar.tsx # Barra "Prenota su WhatsApp" fissa su mobile
 │   └── ui/
 │       ├── accent.tsx           #   Parola in evidenza con sottolineatura morbida
-│       ├── animated-details.tsx #   <details> che si apre e chiude in altezza (massaggi)
+│       ├── animated-details.tsx #   <details> che si apre e chiude in altezza (massaggi, FAQ)
 │       ├── button.tsx           #   Bottone-link con spring; `sm` alto 44px (area di tocco)
 │       ├── carousel-track.tsx   #   Carosello con snap su mobile, griglia da tablet
 │       ├── container.tsx
@@ -284,7 +284,7 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 ### Feedback al tocco
 
 - **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.97). Si preme in 0.05 s e torna in 0.45 s, così si vede anche un tocco brevissimo. `Button` (0.95) e il tema (0.9) usano `whileTap` di Framer Motion con gli stessi tempi di pressione (`tapPress` in `lib/motion.ts`). Quasi tutti i bottoni e le righe cambiano anche leggermente colore (non le scelte di "Scegli" né gli indicatori delle recensioni). La regola è fuori dai layer per prevalere su `transition-colors`.
-- **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s. Nei massaggi si anima anche l'altezza, in apertura e in chiusura (0.55 s), con `components/ui/animated-details.tsx`: la misura in JavaScript perché Safari non supporta `interpolate-size`. Senza JavaScript l'apertura è quella nativa, immediata.
+- **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s. Si anima anche l'altezza, in apertura e in chiusura (0.55 s), con `components/ui/animated-details.tsx`: la misura in JavaScript perché Safari non supporta `interpolate-size`. Senza JavaScript l'apertura è quella nativa, immediata.
 - **Più massaggi aperti insieme** (decisione del 2026-12-20): i `<details>` non hanno `name`. Con uno solo aperto alla volta, la chiusura di quello sopra faceva salire la pagina di circa 435px e la riga toccata usciva dallo schermo. Da rivedere solo se si sa tenere ferma la riga anche in Safari.
 - Con "Riduci movimento" nulla si muove (resta il cambio di colore, dove c'è); test in `e2e/button-motion.e2e.ts`.
 
