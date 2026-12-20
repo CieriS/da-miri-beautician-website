@@ -6,6 +6,9 @@
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Dentro un `<details>` aperto, ma non mentre si sta chiudendo (components/ui/animated-details.tsx). */
+@custom-variant group-expanded (&:is(:where(.group)[open]:not([data-closing]) *));
+
 /*
  * Solo dispositivi con puntatore preciso: gli effetti "rivela in hover"
  * restano sempre visibili su touch screen.
@@ -273,28 +276,6 @@
     );
     opacity: 0;
     translate: -70% 0;
-  }
-
-  /* ───────────────── Servizi su mobile: fisarmonica animata ───────────────── */
-  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
-    @media (prefers-reduced-motion: no-preference) {
-      .service-accordion {
-        /* Senza, `block-size` non si anima verso `auto` e l'apertura scatta. */
-        interpolate-size: allow-keywords;
-      }
-
-      .service-accordion::details-content {
-        block-size: 0;
-        overflow-y: clip;
-        transition:
-          block-size 0.55s var(--ease-soft),
-          content-visibility 0.55s allow-discrete;
-      }
-
-      .service-accordion[open]::details-content {
-        block-size: auto;
-      }
-    }
   }
 
   /* ─────────────── Hover: solo con puntatore preciso, senza "Riduci movimento" ─────────────── */

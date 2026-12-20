@@ -1,6 +1,7 @@
 import { ArrowUpRight, Plus } from "lucide-react";
 import { BookingButton } from "@/components/sections/booking-button";
 import { ServiceCard, VariantPrices } from "@/components/sections/service-card";
+import { AnimatedDetails } from "@/components/ui/animated-details";
 import { Container } from "@/components/ui/container";
 import { FadeUp, Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -64,7 +65,7 @@ function MassageAccordionItem({ massage, index, labels }: MassageAccordionItemPr
   const [first] = massage.variants;
 
   return (
-    <details open={index === 0} className="service-accordion group">
+    <AnimatedDetails defaultOpen={index === 0} className="group">
       <summary className="press press-soft flex min-h-22 cursor-pointer list-none items-center gap-3 py-5 transition-colors active:bg-foreground/[0.05] [&::-webkit-details-marker]:hidden">
         <span className="w-6 shrink-0 self-start pt-2 font-serif text-sm text-muted italic">
           {String(index + 1).padStart(2, "0")}
@@ -83,7 +84,7 @@ function MassageAccordionItem({ massage, index, labels }: MassageAccordionItemPr
         </span>
         <span
           aria-hidden
-          className="ml-1 flex size-9 shrink-0 items-center justify-center rounded-full border border-border transition-[rotate,background-color,border-color,color] duration-500 ease-soft group-open:rotate-45 group-open:border-accent group-open:bg-accent group-open:text-accent-foreground"
+          className="ml-1 flex size-9 shrink-0 items-center justify-center rounded-full border border-border transition-[rotate,background-color,border-color,color] duration-500 ease-soft group-expanded:rotate-45 group-expanded:border-accent group-expanded:bg-accent group-expanded:text-accent-foreground"
         >
           <Plus className="size-4" strokeWidth={1.5} />
         </span>
@@ -111,6 +112,6 @@ function MassageAccordionItem({ massage, index, labels }: MassageAccordionItemPr
           icon={<ArrowUpRight />}
         />
       </div>
-    </details>
+    </AnimatedDetails>
   );
 }

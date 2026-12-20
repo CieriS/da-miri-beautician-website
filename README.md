@@ -101,7 +101,7 @@ autorizzate in `next.config.ts` → `allowedDevOrigins`; per altri indirizzi agg
 | `start` | Serve la build di produzione |
 | `lint` | ESLint (`core-web-vitals` + TypeScript) |
 | `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD, SEO |
-| `e2e` | Test Playwright su telefono a 375px (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107, più un `next dev` sulla 3117 (`EXPIRED_PORT`) con `DISPONIBILITA_OGGI=2099-01-01` per provare la riga di disponibilità scaduta. Spegni prima `bun run dev` nella stessa cartella: Next ammette un solo `next dev` per progetto |
+| `e2e` | Test Playwright su telefono a 375px, Chromium e (per gesti e animazioni) WebKit, il motore di Safari: `bunx playwright install chromium webkit` la prima volta (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107, più un `next dev` sulla 3117 (`EXPIRED_PORT`) con `DISPONIBILITA_OGGI=2099-01-01` per provare la riga di disponibilità scaduta. Spegni prima `bun run dev` nella stessa cartella: Next ammette un solo `next dev` per progetto |
 
 Per verificare tutto prima di un deploy:
 
@@ -167,6 +167,7 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   │   └── mobile-booking-bar.tsx # Barra "Prenota su WhatsApp" fissa su mobile
 │   └── ui/
 │       ├── accent.tsx           #   Parola in evidenza con sottolineatura morbida
+│       ├── animated-details.tsx #   <details> che si apre e chiude in altezza (massaggi)
 │       ├── button.tsx           #   Bottone-link con spring; `sm` alto 44px (area di tocco)
 │       ├── carousel-track.tsx   #   Carosello con snap su mobile, griglia da tablet
 │       ├── container.tsx
@@ -251,6 +252,7 @@ La pagina è **statica** (`○ /` in `next build`). Solo le parti interattive so
 | `sections/chooser.tsx` | **Client** | Stato del percorso "Scegli in 3 tocchi" |
 | `ui/accent.tsx`, `ui/logo.tsx`, `illustrations/line-art.tsx` | Server | Animazioni in puro CSS |
 | `ui/theme-toggle.tsx` | **Client** | `useTheme()` |
+| `ui/animated-details.tsx` | **Client** | misura e anima l'altezza |
 
 Ai Client Components arrivano solo dati serializzabili (stringhe, numeri, elementi JSX). Le
 icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Components.
@@ -281,10 +283,10 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 
 ### Feedback al tocco
 
-- **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.97). Si preme in 0.05 s e torna in 0.45 s, così si vede anche un tocco brevissimo. `Button` (0.95) e il tema (0.9) usano `whileTap` di Framer Motion con gli stessi tempi di pressione (`tapPress` in `lib/motion.ts`). Bottoni e righe cambiano anche leggermente colore. La regola è fuori dai layer per prevalere su `transition-colors`.
-- **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s. Nei massaggi si anima anche l'altezza (0.55 s), grazie a `interpolate-size: allow-keywords`: dove il browser non lo supporta l'apertura è immediata.
+- **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.97). Si preme in 0.05 s e torna in 0.45 s, così si vede anche un tocco brevissimo. `Button` (0.95) e il tema (0.9) usano `whileTap` di Framer Motion con gli stessi tempi di pressione (`tapPress` in `lib/motion.ts`). Quasi tutti i bottoni e le righe cambiano anche leggermente colore (non le scelte di "Scegli" né gli indicatori delle recensioni). La regola è fuori dai layer per prevalere su `transition-colors`.
+- **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s. Nei massaggi si anima anche l'altezza, in apertura e in chiusura (0.55 s), con `components/ui/animated-details.tsx`: la misura in JavaScript perché Safari non supporta `interpolate-size`. Senza JavaScript l'apertura è quella nativa, immediata.
 - **Più massaggi aperti insieme** (decisione del 2026-12-20): i `<details>` non hanno `name`. Con uno solo aperto alla volta, la chiusura di quello sopra faceva salire la pagina di circa 435px e la riga toccata usciva dallo schermo. Da rivedere solo se si sa tenere ferma la riga anche in Safari.
-- Con "Riduci movimento" nulla si muove (resta solo il cambio di colore); test in `e2e/button-motion.e2e.ts`.
+- Con "Riduci movimento" nulla si muove (resta il cambio di colore, dove c'è); test in `e2e/button-motion.e2e.ts`.
 
 ### Contenuti sempre visibili (anche senza JavaScript)
 

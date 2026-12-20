@@ -15,8 +15,12 @@ async function scaleWhilePressed(page: Page, target: Locator): Promise<string> {
   if (!box) throw new Error("elemento senza box");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(300);
-  const scale = await target.evaluate((element) => getComputedStyle(element).scale);
+  // Fine della transizione di pressione, se c'è: non un tempo fisso, che sotto carico non basta.
+  await page.waitForTimeout(100);
+  const scale = await target.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+    return getComputedStyle(element).scale;
+  });
   await page.mouse.up();
   return scale;
 }
@@ -27,6 +31,7 @@ async function scaleWhilePressed(page: Page, target: Locator): Promise<string> {
  * Il clic è bloccato: conta il movimento, non la navigazione.
  */
 async function minScaleOnTap(page: Page, target: Locator, holdMs = 60): Promise<number> {
+  test.skip(test.info().project.use.browserName !== "chromium", "il tocco di durata precisa usa CDP, solo Chromium");
   await target.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   await waitForStill(target);
   const box = await target.boundingBox();
@@ -75,40 +80,49 @@ async function waitForStill(target: Locator): Promise<void> {
   );
 }
 
-/** Apre il secondo massaggio (il primo è già aperto) con la riga a `top` px dal bordo alto. */
-async function recordOpening(page: Page, top: number) {
+/** Porta il secondo massaggio (il primo è già aperto) con la riga a `top` px dal bordo alto. */
+async function secondMassageAt(page: Page, top: number): Promise<Locator> {
   const item = page.locator("#massaggi details").nth(1);
   await item.evaluate(
     (element, y) => window.scrollTo({ top: window.scrollY + element.getBoundingClientRect().top - y, behavior: "instant" }),
     top,
   );
   await waitForStill(item);
-  const before = await item.evaluate((element) => {
-    const { top: y, height } = element.getBoundingClientRect();
+  return item;
+}
+
+/** Altezze a ogni fotogramma da quando `toggle` apre o chiude la voce, con posizione prima e dopo. */
+async function recordToggle(item: Locator, toggle: () => Promise<void>) {
+  const measure = () =>
+    item.evaluate((element) => {
+      const { top, height } = element.getBoundingClientRect();
+      return { top, height };
+    });
+  const before = await measure();
+  const recording = await item.evaluateHandle((element) => {
     const state = { heights: [] as number[], done: false };
-    (window as unknown as { opening: typeof state }).opening = state;
-    let openedAt = 0;
-    const sample = () => {
-      if ((element as HTMLDetailsElement).open) {
-        openedAt ||= performance.now();
-        state.heights.push(element.getBoundingClientRect().height);
-      }
-      if (!openedAt || performance.now() - openedAt < 900) requestAnimationFrame(sample);
-      else state.done = true;
-    };
-    sample();
-    return { top: y, height };
+    element.addEventListener(
+      "click",
+      () => {
+        const start = performance.now();
+        const sample = () => {
+          state.heights.push(element.getBoundingClientRect().height);
+          if (performance.now() - start < 900) requestAnimationFrame(sample);
+          else state.done = true;
+        };
+        requestAnimationFrame(sample);
+      },
+      { once: true },
+    );
+    return state;
   });
-  await item.locator("summary").tap();
-  const read = () => page.evaluate(() => (window as unknown as { opening: { heights: number[]; done: boolean } }).opening);
-  await expect.poll(async () => (await read()).done).toBe(true);
-  const { heights } = await read();
-  const after = await item.evaluate((element) => {
-    const { top: y, height } = element.getBoundingClientRect();
-    return { top: y, height };
-  });
-  const between = heights.filter((height) => height > before.height + 5 && height < after.height - 5);
-  return { before, after, between };
+  await toggle();
+  await expect.poll(() => recording.evaluate((state) => state.done)).toBe(true);
+  const after = await measure();
+  const low = Math.min(before.height, after.height) + 5;
+  const high = Math.max(before.height, after.height) - 5;
+  const heights = await recording.evaluate((state) => state.heights);
+  return { before, after, between: heights.filter((height) => height > low && height < high) };
 }
 
 /** Nomi delle animazioni CSS attive sul contenuto del primo servizio chiuso, dopo averlo aperto. */
@@ -167,12 +181,51 @@ test.describe("con animazioni", () => {
   for (const top of [220, 550]) {
     test(`aprire un massaggio a ${top}px: altezza graduale e riga ferma`, async ({ page }) => {
       await page.goto("/");
-      const { before, after, between } = await recordOpening(page, top);
+      const item = await secondMassageAt(page, top);
+      const { before, after, between } = await recordToggle(item, () => item.locator("summary").tap());
       expect(after.height).toBeGreaterThan(before.height + 200);
       expect(between.length).toBeGreaterThanOrEqual(5);
       expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
     });
   }
+
+  test("chiudere e riaprire un massaggio è graduale anche al secondo giro", async ({ page }) => {
+    await page.goto("/");
+    const item = await secondMassageAt(page, 220);
+    const summary = item.locator("summary");
+    const closed = (await item.boundingBox())?.height ?? 0;
+    await recordToggle(item, () => summary.tap());
+    for (const open of [false, true, false]) {
+      const { before, after, between } = await recordToggle(item, () => summary.tap());
+      expect(between.length).toBeGreaterThanOrEqual(5);
+      expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+      expect(await item.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(open);
+    }
+    expect((await item.boundingBox())?.height).toBeCloseTo(closed, 0);
+  });
+
+  test("da tastiera un massaggio si apre in modo graduale", async ({ page }) => {
+    await page.goto("/");
+    const item = await secondMassageAt(page, 220);
+    const { between } = await recordToggle(item, () => item.locator("summary").press("Enter"));
+    expect(between.length).toBeGreaterThanOrEqual(5);
+    await expect(item).toHaveAttribute("open", "");
+  });
+
+  test("richiudere un massaggio mentre si apre lo lascia chiuso e pulito", async ({ page }) => {
+    await page.goto("/");
+    const item = await secondMassageAt(page, 220);
+    const closed = (await item.boundingBox())?.height ?? 0;
+    await item.evaluate(async (element) => {
+      const summary = element.querySelector("summary");
+      summary?.click();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      summary?.click();
+    });
+    await expect(item).not.toHaveAttribute("open");
+    await expect.poll(async () => (await item.boundingBox())?.height).toBeCloseTo(closed, 0);
+    expect(await item.evaluate((element) => element.getAnimations().length)).toBe(0);
+  });
 
   test("aprire un massaggio fa entrare il contenuto", async ({ page }) => {
     await page.goto("/");
@@ -206,7 +259,9 @@ test.describe("riduci movimento", () => {
 
   test("aprire un massaggio è immediato e la riga resta ferma", async ({ page }) => {
     await page.goto("/");
-    const { before, after, between } = await recordOpening(page, 220);
+    const item = await secondMassageAt(page, 220);
+    const { before, after, between } = await recordToggle(item, () => item.locator("summary").tap());
+    expect(after.height).toBeGreaterThan(before.height + 200);
     expect(between).toEqual([]);
     expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
   });
