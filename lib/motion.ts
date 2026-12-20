@@ -1,4 +1,4 @@
-import type { Transition } from "framer-motion";
+import type { TargetAndTransition, Transition } from "framer-motion";
 
 /** Curva "soft" condivisa con il CSS (`--ease-soft`). */
 export const EASE_SOFT = [0.22, 1, 0.36, 1] as const;
@@ -10,6 +10,15 @@ export const hoverSpring: Transition = {
   damping: 20,
   mass: 0.6,
 };
+
+/**
+ * Pressione al tocco di un elemento Framer Motion: quasi immediata, così si vede anche con un
+ * tocco brevissimo; il ritorno usa la spring dell'elemento. Con "Riduci movimento" nessuna scala
+ * (`MotionConfig` toglierebbe solo la transizione, lasciando lo scatto).
+ */
+export function tapPress(scale: number, reduceMotion: boolean | null): TargetAndTransition | undefined {
+  return reduceMotion ? undefined : { scale, transition: { duration: 0.05 } };
+}
 
 /* ───────────────────────── Logica pura delle animazioni ─────────────────────────
  * Nessun accesso al DOM globale: i componenti passano misure ed eventi, i test

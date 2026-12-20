@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { magnetOffset, scheduleIdleOnce, splitWords, staggerIndex } from "@/lib/motion";
+import { magnetOffset, scheduleIdleOnce, splitWords, staggerIndex, tapPress } from "@/lib/motion";
 
 describe("staggerIndex", () => {
   test("restituisce l'indice entro il limite", () => {
@@ -109,5 +109,19 @@ describe("scheduleIdleOnce", () => {
     timers.advance(5000);
     expect(calls).toBe(0);
     expect(timers.pending()).toBe(0);
+  });
+});
+
+describe("tapPress", () => {
+  test("preme quasi subito alla scala richiesta", () => {
+    expect(tapPress(0.95, false)).toEqual({ scale: 0.95, transition: { duration: 0.05 } });
+  });
+
+  test("preferenza ancora ignota (server): si comporta come senza riduzione", () => {
+    expect(tapPress(0.9, null)).toMatchObject({ scale: 0.9 });
+  });
+
+  test("con Riduci movimento non c'è alcuna scala", () => {
+    expect(tapPress(0.95, true)).toBeUndefined();
   });
 });
