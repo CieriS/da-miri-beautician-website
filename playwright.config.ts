@@ -7,6 +7,8 @@ const BASE_URL = `http://localhost:${PORT}`;
 const EXPIRED_PORT = Number(process.env.EXPIRED_PORT ?? 3117);
 export const EXPIRED_URL = `http://localhost:${EXPIRED_PORT}`;
 
+const PHONE = { ...devices["iPhone 13 Mini"], viewport: { width: 375, height: 812 } };
+
 export default defineConfig({
   testDir: "./e2e",
   // `.e2e.ts` e non `.spec.ts`: `bun test` prenderebbe gli spec come test unitari.
@@ -19,7 +21,11 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   // Mobile first: 375px è il telefono di riferimento del piano.
-  projects: [{ name: "mobile-375", use: { ...devices["iPhone 13 Mini"], viewport: { width: 375, height: 812 }, browserName: "chromium" } }],
+  projects: [
+    { name: "mobile-375", use: { ...PHONE, browserName: "chromium" } },
+    // Motore di Safari, solo per gesti e animazioni: lì i browser si comportano diversamente.
+    { name: "mobile-375-webkit", testMatch: "**/button-motion.e2e.ts", use: { ...PHONE, browserName: "webkit" } },
+  ],
   // La build di produzione, come la serve Vercel.
   webServer: [
     {

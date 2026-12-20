@@ -1,9 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { hoverSpring } from "@/lib/motion";
+import { hoverSpring, tapPress } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface ThemeToggleProps {
@@ -17,13 +17,14 @@ interface ThemeToggleProps {
  */
 export function ThemeToggle({ label, className }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
+  const reduceMotion = useReducedMotion();
 
   return (
     <motion.button
       type="button"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       whileHover={{ rotate: 15 }}
-      whileTap={{ scale: 0.9 }}
+      whileTap={tapPress(0.9, reduceMotion)}
       transition={hoverSpring}
       aria-label={label}
       title={label}
