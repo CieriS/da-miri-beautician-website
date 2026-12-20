@@ -18,7 +18,7 @@ async function scaleWhilePressed(page: Page, target: Locator): Promise<string> {
   // Fine della transizione di pressione, se c'è: non un tempo fisso, che sotto carico non basta.
   await page.waitForTimeout(100);
   const scale = await target.evaluate(async (element) => {
-    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+    await Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
     return getComputedStyle(element).scale;
   });
   await page.mouse.up();
@@ -169,6 +169,8 @@ test.describe("con animazioni", () => {
     ["tema", "header button[aria-label*='tema' i]", 0.93],
     ["menu", "header button[aria-controls='mobile-nav']", 0.96],
     ["riga di un massaggio", "#massaggi summary", 0.975],
+    ["riga di una domanda", "details:not(#massaggi details) summary", 0.975],
+    ["opzione di Scegli", "main button[aria-pressed]", 0.96],
   ];
   for (const [name, selector, max] of TAPPED) {
     test(`un tocco breve si vede: ${name}`, async ({ page }) => {
@@ -186,6 +188,8 @@ test.describe("con animazioni", () => {
       expect(after.height).toBeGreaterThan(before.height + 200);
       expect(between.length).toBeGreaterThanOrEqual(5);
       expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+      // Deciso il 2026-12-20: il massaggio già aperto resta aperto.
+      await expect(page.locator("#massaggi details").first()).toHaveAttribute("open", "");
     });
   }
 
