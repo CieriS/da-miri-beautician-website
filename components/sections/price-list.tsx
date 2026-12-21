@@ -35,7 +35,9 @@ export function PriceList({ groups, labels }: PriceListProps) {
           // Destinazione dei link "Per lei / Per lui": il focus arriva qui insieme allo scroll.
           tabIndex={-1}
           className={cn(
+            // Il focus sulla tabella serve a tastiera e screen reader: la cornice spetta alle righe.
             "w-full border-collapse self-start",
+            !group.highlight && "focus-visible:outline-none",
             group.highlight && "rounded-3xl bg-background outline outline-1 outline-accent/60 [&_caption]:px-5 [&_td]:pr-5 [&_th]:pl-5",
           )}
         >
@@ -77,7 +79,7 @@ export function PriceList({ groups, labels }: PriceListProps) {
                     <span
                       aria-hidden
                       className={cn(
-                        "mr-1 inline-flex size-5 shrink-0 translate-y-0.5 items-center justify-center rounded-full border transition-colors duration-300 ease-soft",
+                        "mr-1 inline-flex size-5 noscript:hidden shrink-0 translate-y-0.5 items-center justify-center rounded-full border transition-colors duration-300 ease-soft",
                         selected ? "border-foreground bg-foreground text-background" : "border-foreground/50",
                       )}
                     >

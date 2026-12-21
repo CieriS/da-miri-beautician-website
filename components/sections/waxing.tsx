@@ -13,7 +13,7 @@ export function Waxing({ content }: { content: WaxingContent }) {
     <section id="cerette" className="py-20 sm:py-28 lg:py-44">
       <Container>
         <SectionHeading intro={intro} />
-        <p className="mt-6 text-sm leading-relaxed text-muted">{selection.labels.hint}</p>
+        <p className="mt-6 noscript:hidden text-sm leading-relaxed text-muted">{selection.labels.hint}</p>
         <Reveal className="mt-8 lg:mt-14">
           <PriceList
             groups={groups}

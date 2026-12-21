@@ -20,8 +20,9 @@ import { cn } from "@/lib/utils";
  */
 
 const NUDGE_AFTER_MS = 20_000;
-export function MobileBookingBar({ booking }: { booking: BookingLink }) {
+export function MobileBookingBar({ booking, whatsappHint }: { booking: BookingLink; whatsappHint: string }) {
   const { summary } = useWaxSelection();
+  const link = summary?.booking ?? booking;
   const [pastHero, setPastHero] = useState(false);
   const [nearContact, setNearContact] = useState(false);
 
@@ -70,7 +71,14 @@ export function MobileBookingBar({ booking }: { booking: BookingLink }) {
         {summary?.packNote ? (
           <p className="mb-2 text-center text-xs leading-snug text-accent-ink">{summary.packNote}</p>
         ) : null}
-        <BookingButton link={summary?.booking ?? booking} size="lg" className="w-full" icon={<MessageCircle />} magnetic={false} />
+        <BookingButton
+          link={link}
+          size="lg"
+          className="w-full"
+          ariaLabel={`${link.label} (${whatsappHint})`}
+          icon={<MessageCircle />}
+          magnetic={false}
+        />
       </div>
     </div>
   );

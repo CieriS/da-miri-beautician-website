@@ -46,7 +46,7 @@ export default function Home() {
         {testimonials.items.length > 0 ? <Testimonials content={testimonials} /> : null}
       </main>
       <Contact content={contact} />
-      <MobileBookingBar booking={navigation.mobileBooking} />
+      <MobileBookingBar booking={navigation.mobileBooking} whatsappHint={waxing.labels.whatsappHint} />
     </WaxSelectionProvider>
   );
 }

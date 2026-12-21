@@ -24,6 +24,7 @@ test("#31 un tocco sulla riga sceglie la voce; totale nella barra e messaggio co
   const link = bar(page).getByRole("link");
   await expect(link).toHaveText(/Prenota 2 parti · 22\s€/);
   await expect(link).toBeInViewport();
+  await expect(link).toHaveAccessibleName(/Prenota 2 parti · 22\s€ \(si apre WhatsApp\)/);
   expect(textOf(await link.getAttribute("href"))).toBe(
     "Ciao Miriana! Vorrei prenotare: ceretta donna (ascelle, inguine), totale 22 €. Quando hai disponibilità?",
   );
@@ -98,6 +99,8 @@ test.describe("senza JavaScript", () => {
     await expect(women).toBeVisible();
     await expect(women.getByRole("row", { name: /Gamba intera/ })).toContainText("25");
     await expect(page.locator('#cerette [data-service="ceretta"] a')).toBeVisible();
+    // Niente inviti a toccare: senza JavaScript non succederebbe nulla.
+    await expect(page.getByText(/il totale si calcola da solo/)).toBeHidden();
   });
 });
 

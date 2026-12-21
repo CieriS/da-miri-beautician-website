@@ -30,6 +30,31 @@ test.describe("Scegli in 3 tocchi", () => {
     });
   }
 
+  test("#32 da tastiera il focus arriva al listino senza cornice, poi Tab va alla prima voce", async ({ page }) => {
+    const section = page.locator("#scegli");
+    await section.getByRole("button", { name: /^Ceretta/ }).press("Enter");
+    await section.getByRole("link", { name: "Per lui" }).press("Enter");
+    const list = page.locator("#cerette").getByRole("table", { name: "Uomo" });
+    await expect(list).toBeFocused();
+    // WebKit mostrerebbe la cornice anche dopo un tocco: `:focus-visible` passa dal link alla tabella.
+    await expect(list).toHaveCSS("outline-style", "none");
+    await page.keyboard.press("Tab");
+    await expect(list.getByRole("button").first()).toBeFocused();
+    await expect(list.getByRole("button").first()).toHaveCSS("outline-style", "solid");
+  });
+
+  test.describe("con animazioni", () => {
+    test.use({ reducedMotion: "no-preference" });
+    test("#32 lo scorrimento animato finisce sul listino giusto", async ({ page }) => {
+      const section = page.locator("#scegli");
+      await section.getByRole("button", { name: /^Ceretta/ }).tap();
+      await section.getByRole("link", { name: "Per lui" }).tap();
+      const caption = page.locator("#cerette").getByRole("table", { name: "Uomo" }).locator("caption");
+      await expect.poll(async () => Math.round((await caption.boundingBox())!.y)).toBeLessThan(100);
+      await expect.poll(async () => Math.round((await caption.boundingBox())!.y)).toBeGreaterThanOrEqual(64);
+    });
+  });
+
   for (const height of [560, 667, 812]) {
     test(`#32 dopo l'ultima risposta il risultato è tutto in vista, sopra la barra (375×${height})`, async ({ page }) => {
       await page.setViewportSize({ width: 375, height });
