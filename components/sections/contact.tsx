@@ -97,14 +97,14 @@ export function Contact({ content }: { content: ContactContent }) {
                 href={footer.instagram.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center px-3 transition-colors hover:text-foreground"
+                className="press-text press-underline inline-flex min-h-11 items-center px-3 hover:text-foreground"
               >
                 {footer.instagram.label}
               </a>
             ) : null}
             <a
               href="#top"
-              className="group inline-flex min-h-11 items-center gap-2 px-3 transition-colors hover:text-foreground"
+              className="press-text press-underline group inline-flex min-h-11 items-center gap-2 px-3 hover:text-foreground"
             >
               {footer.backToTop}
               <ArrowUp

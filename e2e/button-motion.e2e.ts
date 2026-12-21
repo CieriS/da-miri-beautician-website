@@ -26,12 +26,30 @@ async function scaleWhilePressed(page: Page, target: Locator): Promise<string> {
 }
 
 /**
+ * Pressione breve. In Chromium è un tocco vero (CDP). In WebKit il tocco di Playwright è istantaneo e
+ * non attiva `:active`: si usa il puntatore, che prova gli stili ma non il gesto di Safari su iPhone.
+ */
+async function shortPress(page: Page, point: { x: number; y: number }, holdMs: number) {
+  if (test.info().project.use.browserName !== "chromium") {
+    await page.mouse.move(point.x, point.y);
+    await page.mouse.down();
+    await page.waitForTimeout(holdMs);
+    await page.mouse.up();
+    return;
+  }
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  await page.waitForTimeout(holdMs);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await cdp.detach();
+}
+
+/**
  * Tocco breve con il dito (non il mouse tenuto premuto): scala minima raggiunta, letta a ogni
  * fotogramma dal riquadro reale, quindi valida sia per `scale` CSS sia per Framer Motion.
  * Il clic è bloccato: conta il movimento, non la navigazione.
  */
 async function minScaleOnTap(page: Page, target: Locator, holdMs = 60): Promise<number> {
-  test.skip(test.info().project.use.browserName !== "chromium", "il tocco di durata precisa usa CDP, solo Chromium");
   await target.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   await waitForStill(target);
   const box = await target.boundingBox();
@@ -40,7 +58,11 @@ async function minScaleOnTap(page: Page, target: Locator, holdMs = 60): Promise<
   const recording = await target.evaluateHandle((element) => {
     const width = element.getBoundingClientRect().width;
     const state = { min: 1, pressed: false, done: false };
-    element.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    // Fermato qui: React non deve chiudere il menu o cambiare la scelta mentre si misura.
+    element.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    }, { once: true });
     element.addEventListener("pointerdown", () => (state.pressed = true), { once: true });
     const start = performance.now();
     const sample = () => {
@@ -51,13 +73,70 @@ async function minScaleOnTap(page: Page, target: Locator, holdMs = 60): Promise<
     sample();
     return state;
   });
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
-  await page.waitForTimeout(holdMs);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await shortPress(page, point, holdMs);
   await expect.poll(() => recording.evaluate((state) => state.done)).toBe(true);
   expect(await recording.evaluate((state) => state.pressed), "il tocco deve arrivare all'elemento").toBe(true);
   return recording.evaluate((state) => state.min);
+}
+
+interface TapLook {
+  rest: { width: number; color: string };
+  /** Larghezza minima e colori del testo visti nei 400 ms dal tocco. */
+  minWidth: number;
+  colors: string[];
+}
+
+/**
+ * Aspetto durante un tocco di 60 ms, letto a ogni fotogramma anche dopo il rilascio: con il dito
+ * il browser attiva `:active` in ritardo, spesso solo quando il dito si alza. Il clic è bloccato.
+ */
+async function lookOnTap(page: Page, target: Locator): Promise<TapLook> {
+  await target.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
+  await waitForStill(target);
+  const box = await target.boundingBox();
+  if (!box) throw new Error("elemento senza box");
+  const recording = await target.evaluateHandle((element) => {
+    const read = () => ({ width: element.getBoundingClientRect().width, color: getComputedStyle(element).color });
+    const rest = read();
+    const state = { rest, minWidth: rest.width, colors: [] as string[], done: false };
+    element.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    }, { once: true });
+    const start = performance.now();
+    const sample = () => {
+      const { width, color } = read();
+      state.minWidth = Math.min(state.minWidth, width);
+      if (color !== rest.color && !state.colors.includes(color)) state.colors.push(color);
+      if (performance.now() - start < 400) requestAnimationFrame(sample);
+      else state.done = true;
+    };
+    sample();
+    return state;
+  });
+  await shortPress(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, 60);
+  await expect.poll(() => recording.evaluate((state) => state.done)).toBe(true);
+  return recording.jsonValue();
+}
+
+/** Link, bottoni e righe visibili in `root` che, toccati, non cambiano né misura né colore del testo. */
+async function withoutFeedback(page: Page, root: string): Promise<string[]> {
+  const targets = page.locator(root).locator("a, button, summary").filter({ visible: true });
+  const count = await targets.count();
+  expect(count).toBeGreaterThan(0);
+  const still: string[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const target = targets.nth(index);
+    const { rest, minWidth, colors } = await lookOnTap(page, target);
+    if (minWidth < rest.width * 0.985 || colors.length > 0) continue;
+    still.push(await target.evaluate((element) => element.getAttribute("aria-label") ?? (element as HTMLElement).innerText));
+  }
+  return still;
+}
+
+async function openMenu(page: Page) {
+  await page.locator("header button[aria-controls='mobile-nav']").click();
+  await expect(page.locator("#mobile-nav")).toHaveCSS("opacity", "1");
 }
 
 /** Aspetta che l'elemento sia fermo (fine della comparsa allo scroll). */
@@ -171,13 +250,57 @@ test.describe("con animazioni", () => {
     ["riga di un massaggio", "#massaggi summary", 0.975],
     ["riga di una domanda", "details:not(#massaggi details) summary", 0.975],
     ["opzione di Scegli", "main button[aria-pressed]", 0.96],
+    // issue #21
+    ["prezzo nella hero", '#top a[href="#massaggi"]', 0.96],
   ];
   for (const [name, selector, max] of TAPPED) {
     test(`un tocco breve si vede: ${name}`, async ({ page }) => {
+      test.skip(
+        name === "tema" && test.info().project.use.browserName !== "chromium",
+        "con il puntatore il tema ruota in hover e il riquadro misurato si allarga",
+      );
       await page.goto("/");
       expect(await minScaleOnTap(page, page.locator(selector).first())).toBeLessThanOrEqual(max);
     });
   }
+
+  test("un tocco breve si vede: voce del menu (issue #21)", async ({ page }) => {
+    await page.goto("/");
+    await openMenu(page);
+    expect(await minScaleOnTap(page, page.locator("#mobile-nav nav a").first())).toBeLessThanOrEqual(0.975);
+  });
+
+  // issue #21: vale per ogni link e bottone della pagina, anche per quelli aggiunti domani.
+  for (const [name, width, root] of [
+    ["header", 375, "header"],
+    ["contenuto", 375, "main"],
+    ["contatti", 375, "footer"],
+    ["header da tablet", 820, "header"],
+  ] as const) {
+    test(`ogni elemento toccabile reagisce a un tocco breve: ${name}`, async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      expect(await withoutFeedback(page, root)).toEqual([]);
+    });
+  }
+
+  test("ogni elemento toccabile reagisce a un tocco breve: menu", async ({ page }) => {
+    await page.goto("/");
+    await openMenu(page);
+    expect(await withoutFeedback(page, "#mobile-nav")).toEqual([]);
+  });
+
+  test("i link di testo cambiano colore senza muoversi, e poi tornano com'erano (issue #21)", async ({ page }) => {
+    await page.goto("/");
+    for (const selector of ["header .logo-link", '#contatti nav a[href="#top"]']) {
+      const link = page.locator(selector);
+      const { rest, minWidth, colors } = await lookOnTap(page, link);
+      expect(colors.length, selector).toBeGreaterThan(0);
+      expect(minWidth, selector).toBeCloseTo(rest.width, 1);
+      await expect(link).toHaveCSS("color", rest.color);
+    }
+  });
 
   // NT-2026-12-20-touch-feedback: l'altezza scattava e la riga toccata usciva dallo schermo.
   for (const top of [220, 550]) {
@@ -267,12 +390,21 @@ test.describe("riduci movimento", () => {
   for (const [name, selector] of [
     ["prenota nella hero", 'main section:first-of-type a[href*="wa.me"]'],
     ["tema", "header button[aria-label*='tema' i]"],
+    ["prezzo nella hero", '#top a[href="#massaggi"]'],
+    ["logo", "header .logo-link"],
+    ["torna su", '#contatti nav a[href="#top"]'],
   ]) {
     test(`toccare non muove: ${name}`, async ({ page }) => {
       await page.goto("/");
       expect(await minScaleOnTap(page, page.locator(selector).first())).toBeGreaterThan(0.999);
     });
   }
+
+  test("toccare non muove: voce del menu", async ({ page }) => {
+    await page.goto("/");
+    await openMenu(page);
+    expect(await minScaleOnTap(page, page.locator("#mobile-nav nav a").first())).toBeGreaterThan(0.999);
+  });
 
   test("aprire un massaggio è immediato e la riga resta ferma", async ({ page }) => {
     await page.goto("/");
@@ -281,5 +413,40 @@ test.describe("riduci movimento", () => {
     expect(after.height).toBeGreaterThan(before.height + 200);
     expect(between).toEqual([]);
     expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+  });
+});
+
+// issue #19: l'area da toccare era 32px di altezza e 18-36px di larghezza.
+test.describe("pallini delle recensioni", () => {
+  for (const width of [320, 375, 414]) {
+    test(`area di tocco di almeno 44×44px, senza sovrapposizioni, a ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      const dots = page.locator("#recensioni button");
+      const boxes = await dots.evaluateAll((elements) =>
+        elements.map((element) => {
+          const { left, right, width: w, height } = element.getBoundingClientRect();
+          return { left, right, width: w, height };
+        }),
+      );
+      expect(boxes.length).toBeGreaterThan(1);
+      boxes.forEach((box, index) => {
+        expect.soft(box.width, `pallino ${index + 1}`).toBeGreaterThanOrEqual(44);
+        expect.soft(box.height, `pallino ${index + 1}`).toBeGreaterThanOrEqual(44);
+        expect.soft(box.left).toBeGreaterThanOrEqual(boxes[index - 1]?.right ?? 0);
+        expect.soft(box.right).toBeLessThanOrEqual(width);
+      });
+      // Il pallino che si vede resta piccolo: cresce solo l'area.
+      expect((await dots.last().locator("span").boundingBox())?.height).toBeCloseTo(6, 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
+  }
+
+  test("toccare il bordo dell'area porta a quella recensione", async ({ page }) => {
+    await page.goto("/");
+    const dot = page.locator("#recensioni button").nth(2);
+    await dot.scrollIntoViewIfNeeded();
+    await dot.tap({ position: { x: 3, y: 3 } });
+    await expect(dot).toHaveAttribute("aria-current", "true");
   });
 });

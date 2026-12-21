@@ -50,7 +50,7 @@ export function Hero({ content, availability = null }: { content: HeroContent; a
               <li key={hook.href}>
                 <a
                   href={hook.href}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm transition-colors hover:border-foreground/40"
+                  className="press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-sm hover:border-foreground/40 active:border-foreground/40"
                 >
                   <span>{hook.label}</span>
                   <span className="text-muted">{hook.prefix}</span>

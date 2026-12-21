@@ -723,4 +723,32 @@
   .press-soft:active {
     scale: 0.97;
   }
+
+  .press-text {
+    transition:
+      color 0.45s var(--ease-soft),
+      text-decoration-color 0.45s var(--ease-soft);
+  }
+
+  .press-text:active {
+    transition-duration: 0.05s;
+  }
+}
+
+/*
+ * Link di solo testo (logo, footer, menu da tablet): colore invece della scala, che su parole
+ * piccole sembra un tremolio. Il colore resta anche con "Riduci movimento", senza transizione.
+ */
+.press-text:active {
+  color: var(--accent-ink);
+}
+
+/* Testi piccoli: il solo cambio di tinta non si nota, si aggiunge la sottolineatura. */
+.press-underline {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.35em;
+}
+
+.press-underline:active {
+  text-decoration-color: currentColor;
 }

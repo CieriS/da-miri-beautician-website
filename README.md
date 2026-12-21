@@ -283,7 +283,8 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 
 ### Feedback al tocco
 
-- **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.97). Si preme in 0.05 s e torna in 0.45 s, così si vede anche un tocco brevissimo. `Button` (0.95) e il tema (0.9) usano `whileTap` di Framer Motion con gli stessi tempi di pressione (`tapPress` in `lib/motion.ts`). Quasi tutti i bottoni e le righe cambiano anche leggermente colore (non le scelte di "Scegli" né gli indicatori delle recensioni). La regola è fuori dai layer per prevalere su `transition-colors`.
+- **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.97). Si preme in 0.05 s e torna in 0.45 s, così si vede anche un tocco brevissimo. `Button` (0.95) e il tema (0.9) usano `whileTap` di Framer Motion con gli stessi tempi di pressione (`tapPress` in `lib/motion.ts`). Quasi tutti i bottoni e le righe cambiano anche leggermente colore (non le scelte di "Scegli", i prezzi della hero né gli indicatori delle recensioni). La regola è fuori dai layer per prevalere su `transition-colors`.
+- **Link** (issue #21): i prezzi della hero usano `.press`; le voci del menu `whileTap` a 0.97, perché lì Chromium perde `:active` appena parte la scala CSS e un tocco breve non si vedeva. I link di solo testo (logo, footer, menu da tablet) usano `.press-text`: cambiano colore senza muoversi, con `.press-underline` anche una sottolineatura (footer). Un test tocca **ogni** link, bottone e riga della pagina e fallisce se uno non reagisce.
 - **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s. Si anima anche l'altezza, in apertura e in chiusura (0.55 s), con `components/ui/animated-details.tsx`: la misura in JavaScript perché Safari non supporta `interpolate-size`. Senza JavaScript l'apertura è quella nativa, immediata.
 - **Più massaggi aperti insieme** (decisione del 2026-12-20): i `<details>` non hanno `name`. Con uno solo aperto alla volta, la chiusura di quello sopra faceva salire la pagina di circa 435px e la riga toccata usciva dallo schermo. Da rivedere solo se si sa tenere ferma la riga anche in Safari.
 - Con "Riduci movimento" nulla si muove (resta il cambio di colore, dove c'è); test in `e2e/button-motion.e2e.ts`.
@@ -315,8 +316,8 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 | **Hero** | Prima schermata (375×812) senza scorrere: foto a tutta larghezza sotto l'header (sfumatura in alto per leggere logo e menu), titolo, prezzi di partenza "Massaggi da… / Cerette da…" che portano al listino, bottone "Prenota su WhatsApp", riga di disponibilità. Ritratto, "Come funziona" e dati rapidi solo da 640px in su. Il testo non sta mai sopra la foto | `sections/hero.tsx`, `e2e/hero.e2e.ts` |
 | **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; il primo trattamento è aperto, gli altri si aprono senza chiudere i precedenti; ognuno con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
-| **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
-| **Tocchi** | Ogni bottone, riga della fisarmonica, opzione di "Scegli", menu e indicatore si "preme" (scala lieve); il servizio aperto fa entrare il contenuto dal basso. Niente con "Riduci movimento" | `app/globals.css` (`.press`, `.expand-body`), `e2e/button-motion.e2e.ts` |
+| **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili (pallino da 6px, area di tocco 44×44px); da tablet in su diventano griglie | `ui/carousel-track.tsx` |
+| **Tocchi** | Ogni bottone, riga della fisarmonica, opzione di "Scegli", prezzo della hero, voce del menu e indicatore si "preme" (scala lieve); logo e link del footer cambiano colore; il servizio aperto fa entrare il contenuto dal basso. Niente con "Riduci movimento" | `app/globals.css` (`.press`, `.expand-body`), `e2e/button-motion.e2e.ts` |
 | **Contatti** | CTA a tutta larghezza, orari e indirizzo prima della mappa decorativa | `sections/contact.tsx` |
 
 **Mai scroll orizzontale**, anche con il testo ingrandito dal telefono (125% e 150%) e da 320px
@@ -326,7 +327,6 @@ invece di sporgere e le sue icone restano a 44px. Nessun `overflow-x: hidden`/`c
 pagina: nasconderebbe il contenuto invece di adattarlo. Lo verifica `e2e/overflow.e2e.ts`
 (320–1280px, chiaro e scuro, con e senza "Riduci movimento", scroll fino in fondo).
 
-La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
 **Indicatori delle recensioni** (issue #19): con 6 recensioni i pallini occupano 264px, dentro i 280px
 utili a 320px. Con una settima, o con il testo al 150% a 320px, le aree si stringono in larghezza (mai in
 altezza) invece di sovrapporsi o uscire dallo schermo.
@@ -343,6 +343,7 @@ e il contrasto dei colori **mentre si preme**.
   anche quando un'eccezione non serve più. Oggi ce n'è una: il nome gigante in fondo, pura decorazione.
 - axe trova solo una parte dei problemi: VoiceOver, tastiera e zoom si provano a mano (issue #4).
 
+La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
 `data-booking-bar="hide"` (sezione contatti): spostandoli si cambia il punto in cui compare o sparisce.
 
 ### Personalizzare
