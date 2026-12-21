@@ -147,17 +147,20 @@
         {
           "id": "pacchetto-completo",
           "name": "Gamba intera + inguine + ascelle",
-          "price": 40
+          "price": 40,
+          "includes": ["gamba-intera", "inguine", "ascelle"]
         },
         {
           "id": "pacchetto-estate",
           "name": "Mezza gamba + ascelle",
-          "price": 22
+          "price": 22,
+          "includes": ["mezza-gamba", "ascelle"]
         },
         {
           "id": "pacchetto-uomo",
           "name": "Uomo: schiena + spalle",
-          "price": 28
+          "price": 28,
+          "includes": ["uomo-schiena", "uomo-spalle"]
         }
       ]
     }

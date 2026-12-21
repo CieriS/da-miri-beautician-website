@@ -7,7 +7,8 @@ già compilato per il trattamento scelto.
 
 Sezioni, nell'ordine: Hero → Studio (`#studio`) → Massaggi (`#massaggi`) → Cerette (`#cerette`) →
 Come funziona + FAQ (`#come-funziona`) → Recensioni (`#recensioni`) → Contatti (`#contatti`),
-più la barra "Prenota su WhatsApp" fissa su mobile.
+più la barra "Prenota su WhatsApp" fissa su mobile. Nel listino delle cerette si toccano le parti
+che servono: totale e messaggio WhatsApp si compilano da soli.
 
 Lo stile è sofisticato e minimale, con animazioni calme: sottolineature morbide a onda,
 riflessi leggeri sulle foto e illustrazioni a linea sottile (foglia, goccia d'olio, pietre).
@@ -135,6 +136,8 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   ├── types.ts                 #   Schema dei JSON (input) e dei contenuti risolti (output)
 │   ├── content.ts               #   Loader: valida i JSON, risolve riferimenti, genera link e prezzi
 │   ├── format.ts                #   formatPrice(), resolvePrice(), priceText(), interpolate()
+│   ├── cerette.ts               #   Voci di ceretta scelte: pacchetti, risparmio, totale, messaggio (puro)
+│   ├── scroll.ts                #   scrollToReveal(): quanto scorrere per portare in vista un blocco
 │   ├── scelta.ts                #   "Scegli in 3 tocchi": rimandi al listino e percorso (reducer puro)
 │   ├── disponibilita.ts         #   Riga di disponibilità: visibile o no alla data del build
 │   ├── icons.ts                 #   Registro delle icone utilizzabili dai JSON
@@ -156,15 +159,16 @@ durate, id duplicati, `{area}` reintrodotto…) e che nei testi non ricompaiano 
 │   │   ├── benefits.tsx
 │   │   ├── services.tsx         #   Massaggi: fisarmonica su mobile, card da tablet
 │   │   ├── service-card.tsx     #   Card massaggio con durate e prezzi, riflesso leggero
-│   │   ├── waxing.tsx           #   Cerette: listino + un'unica CTA
-│   │   ├── price-list.tsx       #   PriceList: una <table> per gruppo (donna, uomo, pacchetti)
+│   │   ├── waxing.tsx           #   Cerette: listino + un'unica CTA con il totale
+│   │   ├── price-list.tsx       #   PriceList: una <table> per gruppo, righe selezionabili
+│   │   ├── wax-selection.tsx    #   Voci scelte (Context), riepilogo e CTA sotto il listino
 │   │   ├── how-it-works.tsx     #   "Come funziona": Steps + Faq
 │   │   ├── steps.tsx            #   Passi in <ol>
 │   │   ├── faq.tsx              #   Domande frequenti con <details> nativi
 │   │   ├── booking-button.tsx   #   CTA WhatsApp con attributo data-service (analytics)
 │   │   ├── testimonials.tsx
 │   │   ├── contact.tsx          #   Footer: CTA, orari, card "Dove" (niente indirizzo né mappa)
-│   │   └── mobile-booking-bar.tsx # Barra "Prenota su WhatsApp" fissa su mobile
+│   │   └── mobile-booking-bar.tsx # Barra fissa su mobile: "Prenota su WhatsApp" o totale delle cerette
 │   └── ui/
 │       ├── accent.tsx           #   Parola in evidenza con sottolineatura morbida
 │       ├── animated-details.tsx #   <details> che si apre e chiude in altezza (massaggi, FAQ)
@@ -248,7 +252,8 @@ La pagina è **statica** (`○ /` in `next build`). Solo le parti interattive so
 | `sections/header.tsx` | **Client** | Scroll, menu mobile, tasto Esc |
 | `sections/service-card.tsx`, `ui/button.tsx`, `ui/hover-card.tsx` | **Client** | Spring in hover e tap |
 | `ui/reveal.tsx`, `ui/carousel-track.tsx` | **Client** | IntersectionObserver e indicatori del carosello |
-| `sections/mobile-booking-bar.tsx` | **Client** | Mostra o nasconde la barra in base allo scroll |
+| `sections/mobile-booking-bar.tsx` | **Client** | Mostra o nasconde la barra in base allo scroll, porta il totale delle cerette |
+| `sections/wax-selection.tsx`, `sections/price-list.tsx` | **Client** | Voci di ceretta scelte, condivise fra listino e barra (`WaxSelectionProvider` in `app/page.tsx`) |
 | `sections/chooser.tsx` | **Client** | Stato del percorso "Scegli in 3 tocchi" |
 | `ui/accent.tsx`, `ui/logo.tsx`, `illustrations/line-art.tsx` | Server | Animazioni in puro CSS |
 | `ui/theme-toggle.tsx` | **Client** | `useTheme()` |
@@ -310,10 +315,11 @@ Le animazioni **non nascondono mai il contenuto nell'HTML del server**:
 
 | Elemento | Comportamento su smartphone | File |
 |---|---|---|
-| **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone | `sections/mobile-booking-bar.tsx` |
+| **Barra di prenotazione** | Fissa in basso nella zona del pollice. Compare dopo le CTA della hero e si ritira sui contatti. Rispetta l'area sicura dell'iPhone. Con delle voci di ceretta scelte mostra "Prenota 3 parti · 40 €" al posto della CTA generica | `sections/mobile-booking-bar.tsx` |
+| **Listino cerette** | Ogni riga si sceglie con un tocco in qualunque punto. Il bottone della sezione si nasconde finché il totale è nella barra (un solo bottone); da tablet in su, senza barra, il totale è nel bottone della sezione. "Azzera la scelta" riporta tutto com'era. Senza JavaScript resta un listino da leggere | `sections/price-list.tsx`, `sections/wax-selection.tsx`, `e2e/cerette.e2e.ts` |
 | **Header e menu** | Solo logo, tema e menu (target da 44px). Il menu è a tutto schermo, con voci grandi e CTA WhatsApp in fondo | `sections/header.tsx` |
 | **Hero** | Prima schermata (375×812) senza scorrere: foto a tutta larghezza sotto l'header (sfumatura in alto per leggere logo e menu), titolo, prezzi di partenza "Massaggi da… / Cerette da…" che portano al listino, bottone "Prenota su WhatsApp", riga di disponibilità. Ritratto, "Come funziona" e dati rapidi solo da 640px in su. Il testo non sta mai sopra la foto | `sections/hero.tsx`, `e2e/hero.e2e.ts` |
-| **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, "Per lei / Per lui" per la ceretta, risultato con prezzo e WhatsApp; "Ricomincia". Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
+| **Scegli in 3 tocchi** | Subito dopo la hero: pulsanti grandi in griglia 2×2, risultato con prezzo e WhatsApp; "Ricomincia". Per la ceretta "Per lei / Per lui" porta al listino giusto, senza proporre un pacchetto. Seconda domanda e risultato si portano in vista solo se sono fuori dallo schermo (senza animazione con "Riduci movimento"). Bordo dei riquadri almeno 3:1. Funziona da tastiera, non blocca mai lo scroll | `sections/choose-treatment.tsx` |
 | **Servizi** | Fisarmonica con prezzi visibili da chiusa; il primo trattamento è aperto, gli altri si aprono senza chiudere i precedenti; ognuno con bottone "Prenota {trattamento}". È `<details>` nativo: funziona anche senza JavaScript | `sections/services.tsx` |
 | **Galleria e recensioni** | Caroselli con snap, anteprima dell'elemento successivo e indicatori toccabili; da tablet in su diventano griglie | `ui/carousel-track.tsx` |
 | **Tocchi** | Ogni bottone, riga della fisarmonica, opzione di "Scegli", menu e indicatore si "preme" (scala lieve); il servizio aperto fa entrare il contenuto dal basso. Niente con "Riduci movimento" | `app/globals.css` (`.press`, `.expand-body`), `e2e/button-motion.e2e.ts` |
@@ -476,13 +482,13 @@ Sono in `data/site.json` → `whatsapp.messages`:
 
 | Chiave | Usato da | Segnaposto |
 |---|---|---|
-| Chiave | Usato da | Segnaposto |
-|---|---|---|
 | `default` | "Prenota" (header), barra mobile, "Prenota su WhatsApp" e "Scrivi su WhatsApp" (footer) | — |
-| `service` | Ogni massaggio e la CTA delle cerette (`waxing.bookingService`, es. "una ceretta") | `{service}` |
+| `service` | Ogni massaggio e la CTA delle cerette: senza selezione `waxing.bookingService` ("una ceretta"), con una selezione l'elenco delle parti e il totale (`waxing.selection.message` in `data/services.json`) | `{service}` |
 | `advice` | "Chiedi un consiglio" (massaggi) | — |
 
-I link vengono generati in `lib/content.ts` tramite `createWhatsAppLink()` (`lib/whatsapp.ts`).
+I link vengono generati in `lib/content.ts` tramite `createWhatsAppLink()` (`lib/whatsapp.ts`); quello
+delle parti scelte nel browser, da `lib/cerette.ts`. Esempio: *"Vorrei prenotare: ceretta donna (ascelle,
+inguine) + uomo (schiena), totale 42 €"*.
 
 ### 7.3 Verifica
 
@@ -494,6 +500,7 @@ Ogni CTA WhatsApp sta dentro un elemento con `data-service` (senza, il clic è r
 (es. `massaggio-rilassante`), `ceretta`, `consiglio` o `generale`. È il punto unico da cui
 l'evento analytics legge il trattamento: chi aggiunge un bottone WhatsApp usa
 `components/sections/booking-button.tsx`, e un test e2e verifica che nessun link ne resti fuori.
+Le cerette valgono sempre `ceretta`, anche dalla barra con il totale: le parti scelte non vanno nell'analytics.
 
 ### 7.5 Per Miriana: l'indirizzo in automatico con WhatsApp Business
 
@@ -524,11 +531,11 @@ fallisce se un prezzo, una durata o un contatto compare scritto in `components/`
 | Menu, "Prenota", etichette accessibili | `data/navigation.json` |
 | Titolo, sottotitolo, CTA, etichette dei prezzi di partenza e dati rapidi della hero (il prezzo "da…" si calcola da solo dal listino) | `data/hero.json` |
 | **Disponibilità della settimana** (riga sotto le CTA della hero) | **`data/disponibilita.json`** (§8.7) |
-| "Scegli in 3 tocchi": domande, scelte e trattamento proposto | `data/scelta.json` (§8.8) |
+| "Scegli in 3 tocchi": domande, scelte, trattamento proposto o listino di arrivo | `data/scelta.json` (§8.8) |
 | Vantaggi (titoli, testi, icone) | `data/benefits.json` |
 | **Listino**: voci, durate e prezzi di massaggi e cerette (donna, uomo, pacchetti) | **`data/listino.json`** |
 | Numero WhatsApp e messaggi precompilati, URL del sito, link Instagram | `data/site.json` (o le variabili d'ambiente §1) |
-| Titoli e testi delle sezioni Massaggi e Cerette, testo del bottone cerette | `data/services.json` |
+| Titoli e testi delle sezioni Massaggi e Cerette, testo del bottone cerette, testi della selezione (`waxing.selection`) | `data/services.json` |
 | Come funziona e domande frequenti | `data/steps.json` |
 | Recensioni | `data/testimonials.json` |
 | CTA finale, orari, card "Dove", footer | `data/contact.json` |
@@ -549,8 +556,32 @@ I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Mirian
   lo mette in evidenza. Ogni voce: `{ "id": "gamba-intera", "name": "Gamba intera", "price": 25 }`,
   `note` facoltativa (es. "secondo la densità del pelo"). Gli `id` devono essere unici; un gruppo vuoto
   non viene mostrato.
+- **Pacchetti**: `includes` elenca gli `id` delle voci contenute (almeno due, non altri pacchetti):
+  ```json
+  { "id": "pacchetto-estate", "name": "Mezza gamba + ascelle", "price": 22, "includes": ["mezza-gamba", "ascelle"] }
+  ```
+  "Risparmi 3 €" si calcola da lì, mai a mano, e compare solo se è positivo e il prezzo del pacchetto è fisso.
+  Un `id` che non esiste ferma la build. Cambiando un `id` va aggiornato anche in `includes`.
+- **Durata delle cerette** (facoltativa): `"duration": "…"` su una voce o su un gruppo intero. Oggi è vuota:
+  va compilata solo con i tempi indicati da Miriana.
 - Per aggiungere un massaggio basta una voce in `massaggi`: card, link WhatsApp precompilato,
   `data-service` e dati strutturati si generano da soli.
+
+**Come si calcola il totale delle parti scelte** (`lib/cerette.ts`, test in `tests/cerette.test.ts`):
+
+| Caso | Regola |
+|---|---|
+| Parti che formano un pacchetto, toccate una per una o dalla riga del pacchetto | Prezzo del pacchetto, con il risparmio |
+| Una voce con `priceFrom` | Il totale diventa "da X €" |
+| Voce già dentro un pacchetto scelto | Toccarla la toglie: le altre tornano al prezzo singolo |
+| Due pacchetti con una voce in comune | La voce si paga una volta sola; si applica la combinazione che costa meno |
+| Togliere un pacchetto | Toglie le sue voci, tranne quelle di un altro pacchetto ancora completo |
+| Pacchetto più caro delle sue voci | Si applica la somma delle voci, che costa meno |
+| Stesso nome per donna e uomo ("Ascelle") | Due voci distinte; il messaggio le elenca sotto "donna" e "uomo" |
+| Nessuna voce scelta | Bottone, barra e messaggio di sempre |
+
+"Mezza gamba" e "Gamba intera" (o "Inguine" e "Inguine totale") si possono scegliere insieme e si sommano:
+il listino non dice che una comprende l'altra.
 
 ### 8.3 Altre regole per i campi
 
@@ -571,6 +602,9 @@ I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Mirian
 | `{vatNumber}` | `site.vatNumber` | come sopra |
 | `{year}` | anno corrente (alla build) | come sopra |
 | `{service}` | nome del trattamento | `site.whatsapp.messages.service`, `services.labels.bookService` |
+| `{count}`, `{total}` | parti scelte ("3 parti") e totale ("40 €", "da 70 €") | `services.waxing.selection.summary`, `.button` |
+| `{items}`, `{total}` | elenco delle parti scelte e totale | `services.waxing.selection.message` |
+| `{saving}` | risparmio del pacchetto | `services.waxing.selection.saving` |
 | `{rating}` | valutazione | `testimonials.ratingLabel` |
 
 Un segnaposto scritto male (es. `{brnad}`) o rimosso (`{area}`, `{city}`) blocca la build con l'elenco di quelli validi.
@@ -607,7 +641,8 @@ Una riga onesta vicino alle prime CTA, in **`data/disponibilita.json`**:
 
 Il percorso "Cosa ti serve?" sotto la hero sta in **`data/scelta.json`**. Ogni scelta in `options` ha
 `result` (l'`id` di un massaggio o di una ceretta di `data/listino.json`) **oppure** `followUp`, un secondo
-livello con almeno due `choices` (es. "Per lei" / "Per lui"), ognuna con il suo `result`.
+livello con almeno due `choices` (es. "Per lei" / "Per lui"). Ogni risposta di secondo livello ha il suo
+`result`, oppure `listino`: l'`id` di un gruppo di cerette (`donna`, `uomo`) a cui portare per scegliere le parti.
 Nome, prezzo e durata arrivano dal listino: si aggiornano da soli. Un `id` che non esiste ferma la build.
 `labels.book` è il testo del bottone WhatsApp e supporta `{service}`. Il `data-service` del bottone è l'id del
 massaggio oppure `ceretta`, come nelle sezioni del listino.

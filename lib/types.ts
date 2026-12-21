@@ -139,14 +139,37 @@ export interface WaxItemData extends PriceData {
   id: string;
   name: string;
   note?: string;
+  /** Durata indicativa, solo se confermata da Miriana. */
+  duration?: string;
+  /** Solo pacchetti: `id` delle voci singole contenute (almeno due). Da qui si calcola il risparmio. */
+  includes?: string[];
 }
 
 export interface WaxGroupData {
   id: string;
   title: string;
+  /** Durata indicativa dell'intero gruppo, solo se confermata da Miriana. */
+  duration?: string;
   /** Gruppo messo in evidenza (es. pacchetti). */
   highlight?: boolean;
   items: WaxItemData[];
+}
+
+/** Testi della selezione delle voci. I prezzi e i conteggi arrivano dai segnaposto. */
+export interface WaxSelectionLabels {
+  hint: string;
+  /** Nome di ciò che si sceglie: "parte" / "parti". */
+  one: string;
+  many: string;
+  /** Supportano {count} e {total}. */
+  summary: string;
+  button: string;
+  /** Inserito in `messages.service` al posto di {service}. Supporta {items} e {total}. */
+  message: string;
+  pack: string;
+  /** Supporta {saving}. */
+  saving: string;
+  clear: string;
 }
 
 export interface ServicesData {
@@ -169,6 +192,7 @@ export interface ServicesData {
     /** Inserito in `messages.service` al posto di {service}. */
     bookingService: string;
     bookingCta: string;
+    selection: WaxSelectionLabels;
   };
   footnote: string;
   adviceCta: string;
@@ -314,11 +338,24 @@ export interface Massage extends Omit<MassageItemData, "variants"> {
   booking: BookingLink;
 }
 
-export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom"> {
+export interface WaxSaving {
+  value: number;
+  /** Es. "Risparmi 7 €". */
+  label: string;
+}
+
+export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom" | "includes"> {
   price: Price;
+  isPack: boolean;
+  /** Vuoto per le voci singole. */
+  includes: string[];
+  /** `null` se non è un pacchetto o se non fa risparmiare. */
+  saving: WaxSaving | null;
 }
 
 export interface WaxGroup extends Omit<WaxGroupData, "items"> {
+  /** `id` della tabella nella pagina (es. "cerette-donna"), destinazione dei link. */
+  anchor: string;
   highlight: boolean;
   items: WaxItem[];
 }
@@ -335,7 +372,13 @@ export interface WaxingContent {
   intro: SectionIntro;
   labels: ServicesData["labels"];
   groups: WaxGroup[];
+  /** CTA senza selezione. */
   booking: BookingLink;
+  selection: {
+    /** Modelli con segnaposto; `whatsapp` è `messages.service` di site.json. */
+    labels: WaxSelectionLabels & { whatsapp: string };
+    phone: string;
+  };
 }
 
 /** Voce di listino per i dati strutturati. */

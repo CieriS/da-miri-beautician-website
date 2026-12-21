@@ -22,6 +22,7 @@ import servicesJson from "@/data/services.json";
 import siteJson from "@/data/site.json";
 import stepsJson from "@/data/steps.json";
 import testimonialsJson from "@/data/testimonials.json";
+import { resolveSaving, summarizeSelection } from "@/lib/cerette";
 import { resolveAvailability, todayInRome } from "@/lib/disponibilita";
 import { interpolate, resolvePrice, startingPrice } from "@/lib/format";
 import { resolveIcon } from "@/lib/icons";
@@ -195,25 +196,38 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
     raw.listino.cerette.flatMap((group) => group.items.map((item) => item.id)),
     "cerette",
   );
+  const waxGroups = raw.listino.cerette
+    .filter((group) => group.items.length > 0)
+    .map(({ items, highlight, ...group }) => ({
+      ...group,
+      anchor: `cerette-${group.id}`,
+      highlight: highlight ?? false,
+      items: items.map(({ price, priceFrom, includes, ...item }) => ({
+        ...item,
+        price: resolvePrice({ price, priceFrom }, item.name),
+        isPack: includes !== undefined,
+        includes: includes ?? [],
+      })),
+    }));
+  const waxItems = waxGroups.flatMap((group) => group.items);
+  const { selection } = raw.services.waxing;
   const waxing: WaxingContent = {
     intro: raw.services.waxing.intro,
     labels,
-    groups: raw.listino.cerette
-      .filter((group) => group.items.length > 0)
-      .map(({ items, highlight, ...group }) => ({
-        ...group,
-        highlight: highlight ?? false,
-        items: items.map(({ price, priceFrom, ...item }) => ({
-          ...item,
-          price: resolvePrice({ price, priceFrom }, item.name),
-        })),
-      })),
+    groups: waxGroups.map((group) => ({
+      ...group,
+      items: group.items.map((item) => ({ ...item, saving: resolveSaving(item, waxItems, selection.saving) })),
+    })),
     booking: booking(
       raw.services.waxing.bookingCta,
       serviceMessage(raw.services.waxing.bookingService),
       BOOKING_SERVICE.waxing,
     ),
+    selection: { labels: { ...selection, whatsapp: messages.service }, phone: site.whatsapp.number },
   };
+  // I testi della selezione si compongono nel browser: provarli qui ferma la build se c'è un refuso.
+  interpolate(selection.saving, { saving: "" });
+  summarizeSelection(waxing, waxItems.map((item) => item.id));
 
   const { bookingLabel, priceHooks, ...heroData } = raw.hero;
   const hero: HeroContent = {
