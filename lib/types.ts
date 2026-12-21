@@ -253,6 +253,17 @@ export interface ContactData {
 
 export type ImagesData = Record<string, ImageAsset>;
 
+/**
+ * Risposta di secondo livello: `result` (id di un trattamento da proporre) oppure `listino`
+ * (id di un gruppo di cerette, es. "donna": porta a scegliere le voci). Esattamente uno.
+ */
+export interface ChoiceData {
+  id: string;
+  label: string;
+  result?: string;
+  listino?: string;
+}
+
 /** `data/scelta.json`: "Scegli in 3 tocchi". `result` è l'id di un massaggio o di una ceretta del listino. */
 export interface SceltaData {
   intro: { eyebrow: string; title: RichText; description: string };
@@ -263,7 +274,7 @@ export interface SceltaData {
     hint?: string;
     /** Esattamente uno tra `result` (subito il trattamento) e `followUp` (secondo livello, es. "Per lei / Per lui"). */
     result?: string;
-    followUp?: { question: string; choices: { id: string; label: string; result: string }[] };
+    followUp?: { question: string; choices: ChoiceData[] };
   }[];
   labels: {
     resultTitle: string;
@@ -427,12 +438,18 @@ export interface ChooserResult {
   booking: BookingLink;
 }
 
+/** Risposta di secondo livello: un trattamento oppure un link a una tabella del listino. */
+export type ChooserChoice = { id: string; label: string } & (
+  | { result: ChooserResult; href?: undefined }
+  | { href: string; result?: undefined }
+);
+
 export interface ChooserOption {
   id: string;
   label: string;
   hint?: string;
   result?: ChooserResult;
-  followUp?: { question: string; choices: { id: string; label: string; result: ChooserResult }[] };
+  followUp?: { question: string; choices: ChooserChoice[] };
 }
 
 export interface ChooserContent {

@@ -1,9 +1,10 @@
 "use client";
 
-import { MessageCircle, RotateCcw } from "lucide-react";
-import { useReducer, useRef } from "react";
+import { ArrowDown, MessageCircle, RotateCcw } from "lucide-react";
+import { useEffect, useReducer, useRef } from "react";
 import { BookingButton } from "@/components/sections/booking-button";
 import { chooserReducer, chooserView, initialChooserState } from "@/lib/scelta";
+import { scrollToReveal } from "@/lib/scroll";
 import type { ChooserContent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -13,13 +14,26 @@ const choiceClasses =
 function choiceState(pressed: boolean) {
   return pressed
     ? "border-foreground bg-foreground text-background"
-    : "border-border bg-background text-foreground hover:border-foreground/60";
+    : // Bordo almeno 3:1 sullo sfondo in entrambi i temi (WCAG 1.4.11): si deve capire che si tocca.
+      "border-foreground/50 bg-background text-foreground hover:border-foreground";
+}
+
+/** Porta `node` nella parte di schermo libera da header e barra, solo se non ci sta già. */
+function reveal(node: HTMLElement) {
+  const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  // Conta anche se è ancora nascosta: può comparire proprio per effetto di questo scorrimento.
+  const bar = document.querySelector<HTMLElement>("[data-mobile-booking-bar]")?.offsetHeight ?? 0;
+  const top = scrollToReveal(node.getBoundingClientRect(), { top: header, bottom: window.innerHeight - bar - 8 });
+  if (top === 0) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollBy({ top, behavior: reduced ? "instant" : "smooth" });
 }
 
 /**
  * Percorso "Scegli in 3 tocchi": pulsanti con `aria-pressed`, risultato annunciato
- * da una regione `aria-live`. Nessun blocco dello scroll né spostamento di pagina:
- * solo "Ricomincia" riporta il focus alla prima domanda.
+ * da una regione `aria-live`. Ciò che compare dopo un tocco (seconda domanda o risultato) si
+ * porta in vista solo se è fuori dallo schermo. "Per lei / Per lui" sono link al listino giusto.
+ * "Ricomincia" riporta il focus alla prima domanda.
  */
 export function Chooser({ content }: { content: ChooserContent }) {
   const [state, dispatch] = useReducer(
@@ -29,6 +43,13 @@ export function Chooser({ content }: { content: ChooserContent }) {
   );
   const view = chooserView(content, state);
   const firstGroup = useRef<HTMLDivElement>(null);
+  const followUp = useRef<HTMLDivElement>(null);
+  const result = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const shown = result.current ?? followUp.current;
+    if (shown) reveal(shown);
+  }, [state]);
 
   const restart = () => {
     dispatch({ type: "restart" });
@@ -65,12 +86,26 @@ export function Chooser({ content }: { content: ChooserContent }) {
       </div>
 
       {view.followUp ? (
-        <div role="group" aria-labelledby="chooser-follow-up">
+        <div role="group" aria-labelledby="chooser-follow-up" ref={followUp}>
           <p id="chooser-follow-up" className="font-serif text-lg sm:text-xl">
             {view.followUp.question}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3">
             {view.followUp.choices.map((choice) => {
+              if (choice.href) {
+                return (
+                  <a
+                    key={choice.id}
+                    href={choice.href}
+                    className={cn(choiceClasses, "items-center text-center", choiceState(false))}
+                  >
+                    <span className="inline-flex items-center gap-2 text-[15px] font-medium">
+                      {choice.label}
+                      <ArrowDown aria-hidden className="size-4 stroke-[1.75]" />
+                    </span>
+                  </a>
+                );
+              }
               const pressed = state.choiceId === choice.id;
               return (
                 <button
@@ -91,7 +126,7 @@ export function Chooser({ content }: { content: ChooserContent }) {
       {/* Sempre nel DOM: gli screen reader annunciano solo i cambi di una regione già presente. */}
       <div aria-live="polite" aria-atomic="true">
         {view.result ? (
-          <div data-chooser-result className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
+          <div data-chooser-result ref={result} className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
             <p className="text-[11px] font-medium tracking-[0.28em] text-accent-ink uppercase">
               {content.labels.resultTitle}
             </p>
