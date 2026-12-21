@@ -270,7 +270,7 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 | **Listino a cascata** | Righe delle tabelle cerette | `data-reveal-item` per riga, indice per gruppo (max 8); prezzi con cifre tabellari, nessun contatore | `sections/price-list.tsx` |
 | **CTA magnetica** | Bottoni WhatsApp, solo desktop con puntatore preciso | Segue il puntatore di max 8px (spring Framer Motion) | `components/ui/button.tsx` (`magnetic`), `magnetOffset` in `lib/motion.ts` |
 | **Promemoria della barra** | Barra di prenotazione mobile | Una sola pulsazione dopo 20 s senza interazioni, mai ripetuta | `sections/mobile-booking-bar.tsx`, `scheduleIdleOnce`, `.booking-nudge` |
-| **Onda disegnata allo scroll** | Parole in evidenza dei titoli di sezione | `animation-timeline: view()`: la sottolineatura segue l'ingresso del titolo | `.stroke-accent` |
+| **Onda disegnata allo scroll** | Parole in evidenza dei titoli di sezione | `animation-timeline: view()`: la sottolineatura segue l'ingresso del titolo. Un antenato con `overflow: hidden` la ferma (diventa lui il contenitore di scroll): usare `overflow-clip`, come nei contatti | `.stroke-accent` |
 | **Passi fissati** | "Come funziona" | Lista `sticky` in un contenitore di 150svh (mobile) / 200svh (desktop); fondo del passo attivo e illustrazione (foglia → goccia → pietre) guidati da una `view-timeline` | `sections/steps.tsx`, `.steps-*` |
 | **Parallasse a strati** | Sezione studio, da 768px | Foto ±16px, foglia ±28px in senso opposto, `view()` | `.parallax-image`, `.parallax-leaf` |
 | **Sfondo che sfuma** | Ingresso e uscita di "Come funziona" | `opacity` del fondo `surface` legata allo scroll, bordi a maschera sfumata | `.section-tint` |

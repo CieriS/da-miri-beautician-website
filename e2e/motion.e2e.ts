@@ -84,6 +84,38 @@ test.describe("con animazioni", () => {
     }
   });
 
+  // issue #24: quella dei contatti era sempre completa, le altre seguivano lo scroll.
+  for (const viewport of [{ width: 320, height: 640 }, { width: 375, height: 812 }, { width: 1280, height: 800 }]) {
+    test(`ogni sottolineatura si disegna scorrendo, a ${viewport.width}px`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/");
+      const supported = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
+      test.skip(!supported, "scroll-driven animations non supportate");
+      const strokes = page.locator("[data-reveal] .stroke-accent").filter({ visible: true });
+      const count = await strokes.count();
+      expect(count).toBeGreaterThan(3);
+      for (let index = 0; index < count; index += 1) {
+        const stroke = strokes.nth(index);
+        /** Larghezza della sottolineatura (in %) con la parola a `share` dell'altezza dello schermo. */
+        const drawnAt = (share: number) =>
+          stroke.evaluate(async (element, at) => {
+            const { top } = element.getBoundingClientRect();
+            window.scrollTo({ top: window.scrollY + top - window.innerHeight * at, behavior: "instant" });
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            return parseFloat(getComputedStyle(element).backgroundSize);
+          }, share);
+        const name = (await stroke.innerText()).trim();
+        // Sotto di un decimo: comparendo, il titolo sale di 28px. Non zero esatto: nella colonna
+        // `sticky` delle recensioni (desktop) `view()` parte un po' prima.
+        expect.soft(await drawnAt(1.1), `${name}: ancora sotto lo schermo`).toBeLessThan(20);
+        const middle = await drawnAt(0.8);
+        expect.soft(middle, `${name}: a metà`).toBeGreaterThan(5);
+        expect.soft(middle, `${name}: a metà`).toBeLessThan(95);
+        expect.soft(await drawnAt(0.3), `${name}: in alto`).toBe(100);
+      }
+    });
+  }
+
   test("nessuno spostamento del layout durante caricamento e scroll (CLS < 0.02)", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => {
