@@ -99,7 +99,7 @@ export function Hero({ content, availability = null }: { content: HeroContent; a
           />
 
           <figure
-            className="hero-rise absolute -bottom-6 left-3 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-surface/90 p-2 pr-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.3)] backdrop-blur-md sm:left-6 sm:gap-4 sm:p-2.5 sm:pr-6 lg:bottom-10 lg:-left-16"
+            className="hero-rise absolute -bottom-6 left-3 hidden sm:flex items-center gap-3 rounded-2xl border border-border bg-surface/95 p-2 pr-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.3)] backdrop-blur-md sm:left-6 sm:gap-4 sm:p-2.5 sm:pr-6 lg:bottom-10 lg:-left-16"
             style={cssVars({ "--i": 5 })}
           >
             <GradedImage image={portrait.image} sizes="64px" className="size-12 rounded-xl sm:size-14" />

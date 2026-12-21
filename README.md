@@ -101,7 +101,7 @@ autorizzate in `next.config.ts` → `allowedDevOrigins`; per altri indirizzi agg
 | `start` | Serve la build di produzione |
 | `lint` | ESLint (`core-web-vitals` + TypeScript) |
 | `test` | Test unitari (`bun test`, cartella `tests/`): contenuti, prezzi, link WhatsApp, JSON-LD, SEO |
-| `e2e` | Test Playwright su telefono a 375px, Chromium e (per gesti e animazioni) WebKit, il motore di Safari: `bunx playwright install chromium webkit` la prima volta (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107, più un `next dev` sulla 3117 (`EXPIRED_PORT`) con `DISPONIBILITA_OGGI=2099-01-01` per provare la riga di disponibilità scaduta. Spegni prima `bun run dev` nella stessa cartella: Next ammette un solo `next dev` per progetto |
+| `e2e` | Test Playwright su telefono a 375px, Chromium e (per gesti e animazioni) WebKit, il motore di Safari; accessibilità con axe anche a 1280px: `bunx playwright install chromium webkit` la prima volta (cartella `e2e/`, file `*.e2e.ts`): avvia da solo build e server sulla porta 3107, più un `next dev` sulla 3117 (`EXPIRED_PORT`) con `DISPONIBILITA_OGGI=2099-01-01` per provare la riga di disponibilità scaduta. Spegni prima `bun run dev` nella stessa cartella: Next ammette un solo `next dev` per progetto |
 
 Per verificare tutto prima di un deploy:
 
@@ -327,6 +327,22 @@ pagina: nasconderebbe il contenuto invece di adattarlo. Lo verifica `e2e/overflo
 (320–1280px, chiaro e scuro, con e senza "Riduci movimento", scroll fino in fondo).
 
 La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
+**Indicatori delle recensioni** (issue #19): con 6 recensioni i pallini occupano 264px, dentro i 280px
+utili a 320px. Con una settima, o con il testo al 150% a 320px, le aree si stringono in larghezza (mai in
+altezza) invece di sovrapporsi o uscire dallo schermo.
+
+### Controllo automatico di accessibilità
+
+`e2e/accessibility.e2e.ts` passa la pagina con axe (`@axe-core/playwright`), regole WCAG 2.1 A e AA, in
+chiaro e in scuro, a 375px e 1280px: pagina appena aperta, un massaggio e una domanda aperti, menu aperto,
+e il contrasto dei colori **mentre si preme**.
+
+- Un contrasto che axe non sa determinare conta come errore. Dove il fondo è uno pseudo-elemento o
+  un'immagine, il test lo sostituisce con un colore piatto equivalente (`FLAT_BACKGROUNDS`).
+- I difetti accettati stanno in `KNOWN_VIOLATIONS`, elemento per elemento, con origine e data; il test fallisce
+  anche quando un'eccezione non serve più. Oggi ce n'è una: il nome gigante in fondo, pura decorazione.
+- axe trova solo una parte dei problemi: VoiceOver, tastiera e zoom si provano a mano (issue #4).
+
 `data-booking-bar="hide"` (sezione contatti): spostandoli si cambia il punto in cui compare o sparisce.
 
 ### Personalizzare
