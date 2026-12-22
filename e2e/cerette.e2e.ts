@@ -120,6 +120,7 @@ test.describe("senza JavaScript", () => {
     await expect(page.locator('#cerette [data-service="ceretta"] a')).toBeVisible();
     // Niente inviti a toccare: senza JavaScript non succederebbe nulla.
     await expect(page.getByText(/il totale si calcola da solo/)).toBeHidden();
+    await expect(women.locator("button > span").first()).toBeHidden();
   });
 });
 
@@ -137,6 +138,21 @@ for (const size of ["100%", "150%"]) {
     expect(link!.x + link!.width).toBeLessThanOrEqual(320);
   });
 }
+
+test("#31 schermo basso: dopo il salto dal menu alle cerette la barra c'è, con la selezione", async ({ page }) => {
+  // CTA della hero sotto la prima schermata: con un salto istantaneo non è mai visibile.
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const actions = page.locator('[data-booking-bar="after"]');
+  expect((await actions.boundingBox())!.y).toBeGreaterThanOrEqual(568);
+  await expect(bar(page)).toHaveAttribute("inert", "");
+
+  await page.evaluate(() => document.querySelector("#cerette")!.scrollIntoView({ behavior: "instant" }));
+  await row(page, "Donna", "Ascelle").tap();
+  await expect(bar(page).getByRole("link")).toHaveText(/1 parte · 10\s€/);
+  await expect(bar(page)).not.toHaveAttribute("inert");
+  await expect(bar(page).getByRole("link")).toBeInViewport();
+});
 
 test("#31 da tablet in su, senza barra, il totale è nel bottone della sezione", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });

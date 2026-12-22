@@ -32,9 +32,14 @@ export function MobileBookingBar({ booking, whatsappHint }: { booking: BookingLi
     const observers: IntersectionObserver[] = [];
 
     if (heroActions) {
-      const observer = new IntersectionObserver(([entry]) => {
-        if (entry) setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 0);
-      });
+      // Il margine in basso conta come "visibile" anche ciò che sta sotto la schermata: così
+      // l'observer scatta pure quando un salto istantaneo scavalca le CTA senza mostrarle.
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry) setPastHero(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+        },
+        { rootMargin: "0px 0px 100000px 0px" },
+      );
       observer.observe(heroActions);
       observers.push(observer);
     }
