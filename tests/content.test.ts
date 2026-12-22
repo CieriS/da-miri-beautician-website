@@ -107,8 +107,6 @@ describe("casi limite dei dati", () => {
   test("gruppo di ceretta vuoto: nascosto", () => {
     const raw = clone();
     raw.listino.cerette[2].items = [];
-    // "Scegli in 3 tocchi" rimanda ai pacchetti: lo si punta a voci ancora presenti.
-    for (const choice of raw.scelta.options[3].followUp!.choices) choice.result = "ascelle";
     expect(build(raw).waxing.groups).toHaveLength(2);
   });
 

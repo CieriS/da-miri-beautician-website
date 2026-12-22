@@ -139,14 +139,43 @@ export interface WaxItemData extends PriceData {
   id: string;
   name: string;
   note?: string;
+  /** Durata indicativa, solo se confermata da Miriana. */
+  duration?: string;
+  /** Solo pacchetti: `id` delle voci singole contenute (almeno due). Da qui si calcola il risparmio. */
+  includes?: string[];
+  /** Solo voci singole: `id` delle voci più piccole che questa comprende. Non si scelgono insieme. */
+  replaces?: string[];
 }
 
 export interface WaxGroupData {
   id: string;
   title: string;
+  /** Durata indicativa dell'intero gruppo, solo se confermata da Miriana. */
+  duration?: string;
   /** Gruppo messo in evidenza (es. pacchetti). */
   highlight?: boolean;
   items: WaxItemData[];
+}
+
+/** Testi della selezione delle voci. I prezzi e i conteggi arrivano dai segnaposto. */
+export interface WaxSelectionLabels {
+  hint: string;
+  /** Nome di ciò che si sceglie: "parte" / "parti". */
+  one: string;
+  many: string;
+  /** Supportano {count} e {total}. */
+  summary: string;
+  button: string;
+  /** Inserito in `messages.service` al posto di {service}. Supporta {items} e {total}. */
+  message: string;
+  /** Al posto di `message` quando si applica un pacchetto. Supporta anche {packs}. */
+  messageWithPack: string;
+  /** Nota quando una voce ne sostituisce un'altra. Supporta {added} e {removed}. */
+  swap: string;
+  pack: string;
+  /** Supporta {saving}. */
+  saving: string;
+  clear: string;
 }
 
 export interface ServicesData {
@@ -169,6 +198,7 @@ export interface ServicesData {
     /** Inserito in `messages.service` al posto di {service}. */
     bookingService: string;
     bookingCta: string;
+    selection: WaxSelectionLabels;
   };
   footnote: string;
   adviceCta: string;
@@ -229,6 +259,17 @@ export interface ContactData {
 
 export type ImagesData = Record<string, ImageAsset>;
 
+/**
+ * Risposta di secondo livello: `result` (id di un trattamento da proporre) oppure `listino`
+ * (id di un gruppo di cerette, es. "donna": porta a scegliere le voci). Esattamente uno.
+ */
+export interface ChoiceData {
+  id: string;
+  label: string;
+  result?: string;
+  listino?: string;
+}
+
 /** `data/scelta.json`: "Scegli in 3 tocchi". `result` è l'id di un massaggio o di una ceretta del listino. */
 export interface SceltaData {
   intro: { eyebrow: string; title: RichText; description: string };
@@ -239,7 +280,7 @@ export interface SceltaData {
     hint?: string;
     /** Esattamente uno tra `result` (subito il trattamento) e `followUp` (secondo livello, es. "Per lei / Per lui"). */
     result?: string;
-    followUp?: { question: string; choices: { id: string; label: string; result: string }[] };
+    followUp?: { question: string; choices: ChoiceData[] };
   }[];
   labels: {
     resultTitle: string;
@@ -314,11 +355,26 @@ export interface Massage extends Omit<MassageItemData, "variants"> {
   booking: BookingLink;
 }
 
-export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom"> {
+export interface WaxSaving {
+  value: number;
+  /** Es. "Risparmi 7 €". */
+  label: string;
+}
+
+export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom" | "includes" | "replaces"> {
   price: Price;
+  isPack: boolean;
+  /** Vuoto per le voci singole. */
+  includes: string[];
+  /** Vuoto se la voce non ne comprende altre. */
+  replaces: string[];
+  /** `null` se non è un pacchetto o se non fa risparmiare. */
+  saving: WaxSaving | null;
 }
 
 export interface WaxGroup extends Omit<WaxGroupData, "items"> {
+  /** `id` della tabella nella pagina (es. "cerette-donna"), destinazione dei link. */
+  anchor: string;
   highlight: boolean;
   items: WaxItem[];
 }
@@ -335,7 +391,13 @@ export interface WaxingContent {
   intro: SectionIntro;
   labels: ServicesData["labels"];
   groups: WaxGroup[];
+  /** CTA senza selezione. */
   booking: BookingLink;
+  selection: {
+    /** Modelli con segnaposto; `whatsapp` è `messages.service` di site.json. */
+    labels: WaxSelectionLabels & { whatsapp: string };
+    phone: string;
+  };
 }
 
 /** Voce di listino per i dati strutturati. */
@@ -384,12 +446,18 @@ export interface ChooserResult {
   booking: BookingLink;
 }
 
+/** Risposta di secondo livello: un trattamento oppure un link a una tabella del listino. */
+export type ChooserChoice = { id: string; label: string } & (
+  | { result: ChooserResult; href?: undefined }
+  | { href: string; result?: undefined }
+);
+
 export interface ChooserOption {
   id: string;
   label: string;
   hint?: string;
   result?: ChooserResult;
-  followUp?: { question: string; choices: { id: string; label: string; result: ChooserResult }[] };
+  followUp?: { question: string; choices: ChooserChoice[] };
 }
 
 export interface ChooserContent {

@@ -32,7 +32,20 @@
       "description": "Cera a bassa temperatura, mano veloce e nessun giudizio. Listino per donna e per uomo, un prezzo fisso per ogni parte."
     },
     "bookingService": "una ceretta",
-    "bookingCta": "Prenota una ceretta su WhatsApp"
+    "bookingCta": "Prenota una ceretta su WhatsApp",
+    "selection": {
+      "hint": "Tocca le parti che ti servono: il totale si calcola da solo.",
+      "one": "parte",
+      "many": "parti",
+      "summary": "{count} · {total}",
+      "button": "Prenota {count} · {total}",
+      "message": "ceretta {items}, totale {total}",
+      "messageWithPack": "ceretta {items}, pacchetto {packs}, totale {total}",
+      "swap": "{added} al posto di {removed}",
+      "pack": "Prezzo pacchetto",
+      "saving": "Risparmi {saving}",
+      "clear": "Azzera la scelta"
+    }
   },
   "footnote": "Il prezzo che vedi è quello che paghi. Non sai cosa scegliere? Scrivimi e ti consiglio io.",
   "adviceCta": "Chiedi un consiglio"
