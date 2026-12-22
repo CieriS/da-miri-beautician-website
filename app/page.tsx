@@ -7,6 +7,7 @@ import { HowItWorks } from "@/components/sections/how-it-works";
 import { MobileBookingBar } from "@/components/sections/mobile-booking-bar";
 import { Services } from "@/components/sections/services";
 import { Testimonials } from "@/components/sections/testimonials";
+import { WaxSelectionProvider } from "@/components/sections/wax-selection";
 import { Waxing } from "@/components/sections/waxing";
 import {
   availability,
@@ -28,7 +29,7 @@ const jsonLd = buildBeautySalonJsonLd(site, offers);
 
 export default function Home() {
   return (
-    <>
+    <WaxSelectionProvider content={waxing}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
@@ -45,7 +46,7 @@ export default function Home() {
         {testimonials.items.length > 0 ? <Testimonials content={testimonials} /> : null}
       </main>
       <Contact content={contact} />
-      <MobileBookingBar booking={navigation.mobileBooking} />
-    </>
+      <MobileBookingBar booking={navigation.mobileBooking} whatsappHint={waxing.labels.whatsappHint} />
+    </WaxSelectionProvider>
   );
 }

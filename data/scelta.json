@@ -37,12 +37,12 @@
           {
             "id": "lei",
             "label": "Per lei",
-            "result": "pacchetto-completo"
+            "listino": "donna"
           },
           {
             "id": "lui",
             "label": "Per lui",
-            "result": "pacchetto-uomo"
+            "listino": "uomo"
           }
         ]
       }

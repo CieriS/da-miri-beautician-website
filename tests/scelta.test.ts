@@ -8,15 +8,13 @@ const build = (raw: RawContent = rawContent) => buildContent(raw, env);
 const messageOf = (href: string) => new URL(href).searchParams.get("text");
 
 const { chooser, massages, waxing } = build();
-const run = (...actions: ChooserAction[]) =>
-  actions.reduce((state, action) => chooserReducer(chooser, state, action), initialChooserState);
 
 describe("contenuti di data/scelta.json", () => {
   test("ogni scelta porta a un trattamento con prezzo e link WhatsApp", () => {
     const results = chooser.options.flatMap((option) =>
-      option.followUp ? option.followUp.choices.map((choice) => choice.result) : [option.result!],
+      option.followUp ? option.followUp.choices.flatMap((choice) => choice.result ?? []) : [option.result!],
     );
-    expect(results.length).toBeGreaterThanOrEqual(4);
+    expect(results.length).toBeGreaterThanOrEqual(3);
     for (const result of results) {
       expect(result.price).toMatch(/\d/);
       expect(result.booking.href.startsWith("https://wa.me/393471234567?text=")).toBe(true);
@@ -32,13 +30,21 @@ describe("contenuti di data/scelta.json", () => {
     expect(relax.booking.service).toBe("massaggio-rilassante");
   });
 
-  test("ceretta: percorso per lei e per lui, data-service \"ceretta\"", () => {
+  test("#32 ceretta: per lei e per lui portano al listino giusto, senza proporre un pacchetto", () => {
     const wax = chooser.options.find((option) => option.id === "ceretta")!;
     expect(wax.followUp?.choices.map((choice) => choice.label)).toEqual(["Per lei", "Per lui"]);
-    const men = wax.followUp!.choices.find((choice) => choice.id === "lui")!.result;
-    const menItem = waxing.groups.flatMap((group) => group.items).find((item) => item.id === "pacchetto-uomo")!;
-    expect(men.price).toBe(menItem.price.label);
-    expect(men.booking.service).toBe(BOOKING_SERVICE.waxing);
+    const anchorOf = (id: string) => `#${waxing.groups.find((group) => group.id === id)!.anchor}`;
+    expect(wax.followUp?.choices.map((choice) => choice.href)).toEqual([anchorOf("donna"), anchorOf("uomo")]);
+    expect(wax.followUp?.choices.every((choice) => choice.result === undefined)).toBe(true);
+  });
+
+  test("una voce di ceretta si può ancora proporre come risultato, con data-service \"ceretta\"", () => {
+    const raw = clone();
+    raw.scelta.options[0]!.result = "pacchetto-uomo";
+    const { chooser: custom, waxing: list } = build(raw);
+    const item = list.groups.flatMap((group) => group.items).find((entry) => entry.id === "pacchetto-uomo")!;
+    expect(custom.options[0]!.result!.price).toBe(item.price.label);
+    expect(custom.options[0]!.result!.booking.service).toBe(BOOKING_SERVICE.waxing);
   });
 
   test("un cambio di prezzo nel listino arriva anche al risultato", () => {
@@ -64,8 +70,20 @@ describe("errori nei dati bloccano la build", () => {
 
   test("riferimento inesistente nel secondo livello", () => {
     const raw = clone();
-    raw.scelta.options[3]!.followUp!.choices[1]!.result = "nulla";
-    expect(() => build(raw)).toThrow(/Per lui/);
+    raw.scelta.options[3]!.followUp!.choices[1] = { id: "lui", label: "Per lui", result: "nulla" };
+    expect(() => build(raw)).toThrow(/Per lui.*nulla/);
+  });
+
+  test("#32 listino inesistente, o risposta con result e listino insieme o nessuno dei due", () => {
+    const missing = clone();
+    missing.scelta.options[3]!.followUp!.choices[1]!.listino = "bambini";
+    expect(() => build(missing)).toThrow(/Per lui.*bambini/);
+    const both = clone();
+    both.scelta.options[3]!.followUp!.choices[0]!.result = "ascelle";
+    expect(() => build(both)).toThrow(/Per lei.*non entrambi/);
+    const none = clone();
+    delete none.scelta.options[3]!.followUp!.choices[0]!.listino;
+    expect(() => build(none)).toThrow(/Per lei.*né nessuno/);
   });
 
   test("scelta senza result né followUp, o con entrambi", () => {
@@ -99,24 +117,42 @@ describe("errori nei dati bloccano la build", () => {
   });
 });
 
+/** Percorso con risposte di secondo livello che propongono un trattamento (oggi nei dati portano al listino). */
+const withResults = (() => {
+  const raw = clone();
+  raw.scelta.options[3]!.followUp!.choices = [
+    { id: "lei", label: "Per lei", result: "pacchetto-completo" },
+    { id: "lui", label: "Per lui", result: "pacchetto-uomo" },
+  ];
+  return build(raw).chooser;
+})();
+const run = (...actions: ChooserAction[]) =>
+  actions.reduce((state, action) => chooserReducer(withResults, state, action), initialChooserState);
+
 describe("percorso", () => {
   test("all'inizio nessun risultato e niente Ricomincia", () => {
     expect(chooserView(chooser, initialChooserState)).toEqual({ followUp: null, result: null, started: false });
   });
 
   test("una scelta diretta dà subito il risultato", () => {
-    const view = chooserView(chooser, run({ type: "option", id: "gambe" }));
+    const view = chooserView(withResults, run({ type: "option", id: "gambe" }));
     expect(view.followUp).toBeNull();
     expect(view.result?.id).toBe("massaggio-drenante-gambe");
     expect(view.started).toBe(true);
   });
 
   test("ceretta chiede per chi è, poi propone il pacchetto giusto", () => {
-    const half = chooserView(chooser, run({ type: "option", id: "ceretta" }));
+    const half = chooserView(withResults, run({ type: "option", id: "ceretta" }));
     expect(half.followUp?.question).toBe("Per chi è?");
     expect(half.result).toBeNull();
-    const full = chooserView(chooser, run({ type: "option", id: "ceretta" }, { type: "choice", id: "lei" }));
+    const full = chooserView(withResults, run({ type: "option", id: "ceretta" }, { type: "choice", id: "lei" }));
     expect(full.result?.id).toBe("pacchetto-completo");
+  });
+
+  test("#32 una risposta che porta al listino non è uno stato del percorso", () => {
+    const wax = chooserReducer(chooser, initialChooserState, { type: "option", id: "ceretta" });
+    expect(chooserReducer(chooser, wax, { type: "choice", id: "lei" })).toEqual(wax);
+    expect(chooserView(chooser, wax).result).toBeNull();
   });
 
   test("cambiare la prima risposta azzera la seconda", () => {

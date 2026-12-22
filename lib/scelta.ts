@@ -10,6 +10,8 @@
 import { interpolate, priceText } from "@/lib/format";
 import type {
   BookingLink,
+  ChoiceData,
+  ChooserChoice,
   ChooserContent,
   ChooserResult,
   MassagesContent,
@@ -77,6 +79,18 @@ export function resolveChooser(data: SceltaData, deps: ChooserDeps): ChooserCont
     );
   };
 
+  const resolveChoice = ({ id, label, result, listino }: ChoiceData, owner: string): ChooserChoice => {
+    if ((result === undefined) === (listino === undefined)) {
+      throw new Error(`[data] scelta.json: "${owner}" deve avere "result" oppure "listino", non entrambi né nessuno.`);
+    }
+    if (listino === undefined) return { id, label, result: resolveResult(result as string, owner) };
+    const group = waxing.groups.find((entry) => entry.id === listino);
+    if (!group) {
+      throw new Error(`[data] scelta.json: "${owner}" rimanda al listino "${listino}", che non esiste fra le cerette di data/listino.json.`);
+    }
+    return { id, label, href: `#${group.anchor}` };
+  };
+
   if (data.options.length === 0) throw new Error("[data] scelta.json: serve almeno una scelta in \"options\".");
   assertUnique(data.options.map((option) => option.id), "options");
 
@@ -101,11 +115,7 @@ export function resolveChooser(data: SceltaData, deps: ChooserDeps): ChooserCont
           hint: option.hint,
           followUp: {
             question: option.followUp.question,
-            choices: option.followUp.choices.map((choice) => ({
-              id: choice.id,
-              label: choice.label,
-              result: resolveResult(choice.result, `${option.label} → ${choice.label}`),
-            })),
+            choices: option.followUp.choices.map((choice) => resolveChoice(choice, `${option.label} → ${choice.label}`)),
           },
         };
       }
@@ -128,7 +138,10 @@ export type ChooserAction =
 
 export const initialChooserState: ChooserState = { optionId: null, choiceId: null };
 
-/** Cambiare la prima risposta azzera la seconda; id sconosciuti lasciano lo stato com'è. */
+/**
+ * Cambiare la prima risposta azzera la seconda; id sconosciuti lasciano lo stato com'è.
+ * Le risposte che portano al listino sono link: non passano da qui.
+ */
 export function chooserReducer(content: ChooserContent, state: ChooserState, action: ChooserAction): ChooserState {
   switch (action.type) {
     case "restart":
@@ -140,7 +153,7 @@ export function chooserReducer(content: ChooserContent, state: ChooserState, act
     }
     case "choice": {
       const option = content.options.find((entry) => entry.id === state.optionId);
-      if (!option?.followUp?.choices.some((choice) => choice.id === action.id)) return state;
+      if (!option?.followUp?.choices.some((choice) => choice.id === action.id && choice.result)) return state;
       return { ...state, choiceId: action.id };
     }
   }
