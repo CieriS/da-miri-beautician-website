@@ -270,7 +270,7 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 | **Listino a cascata** | Righe delle tabelle cerette | `data-reveal-item` per riga, indice per gruppo (max 8); prezzi con cifre tabellari, nessun contatore | `sections/price-list.tsx` |
 | **CTA magnetica** | Bottoni WhatsApp, solo desktop con puntatore preciso | Segue il puntatore di max 8px (spring Framer Motion) | `components/ui/button.tsx` (`magnetic`), `magnetOffset` in `lib/motion.ts` |
 | **Promemoria della barra** | Barra di prenotazione mobile | Una sola pulsazione dopo 20 s senza interazioni, mai ripetuta | `sections/mobile-booking-bar.tsx`, `scheduleIdleOnce`, `.booking-nudge` |
-| **Onda disegnata allo scroll** | Parole in evidenza dei titoli di sezione | `animation-timeline: view()`: la sottolineatura segue l'ingresso del titolo. Un antenato con `overflow: hidden` la ferma (diventa lui il contenitore di scroll): usare `overflow-clip`, come nei contatti | `.stroke-accent` |
+| **Onda disegnata allo scroll** | Parole in evidenza dei titoli di sezione | `animation-timeline: view()`: la sottolineatura segue l'ingresso del titolo. Un antenato con `overflow: hidden` la ferma (diventa lui il contenitore di scroll): usare `flow-root overflow-clip`, come nei contatti | `.stroke-accent` |
 | **Passi fissati** | "Come funziona" | Lista `sticky` in un contenitore di 150svh (mobile) / 200svh (desktop); fondo del passo attivo e illustrazione (foglia → goccia → pietre) guidati da una `view-timeline` | `sections/steps.tsx`, `.steps-*` |
 | **Parallasse a strati** | Sezione studio, da 768px | Foto ±16px, foglia ±28px in senso opposto, `view()` | `.parallax-image`, `.parallax-leaf` |
 | **Sfondo che sfuma** | Ingresso e uscita di "Come funziona" | `opacity` del fondo `surface` legata allo scroll, bordi a maschera sfumata | `.section-tint` |
@@ -284,7 +284,7 @@ icone dei vantaggi, che sono componenti, vengono usate soltanto da Server Compon
 ### Feedback al tocco
 
 - **Pressione** (`.press` in `app/globals.css`): ogni `<button>`/`<summary>` nativo scala a 0.95 mentre è premuto (righe larghe con `.press-soft`: 0.97). Si preme in 0.05 s e torna in 0.45 s, così si vede anche un tocco brevissimo. `Button` (0.95) e il tema (0.9) usano `whileTap` di Framer Motion con gli stessi tempi di pressione (`tapPress` in `lib/motion.ts`). Quasi tutti i bottoni e le righe cambiano anche leggermente colore (non le scelte di "Scegli", i prezzi della hero né gli indicatori delle recensioni). La regola è fuori dai layer per prevalere su `transition-colors`.
-- **Link** (issue #21): i prezzi della hero usano `.press`; le voci del menu `whileTap` a 0.97, perché lì Chromium perde `:active` appena parte la scala CSS e un tocco breve non si vedeva. I link di solo testo (logo, footer, menu da tablet) usano `.press-text`: cambiano colore senza muoversi, con `.press-underline` anche una sottolineatura (footer). Un test tocca **ogni** link, bottone e riga della pagina e fallisce se uno non reagisce.
+- **Link** (issue #21): i prezzi della hero usano `.press`; le voci del menu `whileTap` a 0.97, perché lì Chromium perde `:active` appena parte la scala CSS e un tocco breve non si vedeva. I link di solo testo (logo, footer, menu da tablet) usano `.press-text`: cambiano colore senza muoversi, con `.press-underline` anche una sottolineatura (footer). Un test tocca ogni link, bottone e riga di header, menu, contenuto, barra di prenotazione e contatti (di "Scegli" solo il primo passo) e fallisce se uno non reagisce.
 - **Apertura** (`.expand-body`): il contenuto di un massaggio o di una FAQ aperta sale di 8px e compare in 0.45 s. Si anima anche l'altezza, in apertura e in chiusura (0.55 s), con `components/ui/animated-details.tsx`: la misura in JavaScript perché Safari non supporta `interpolate-size`. Senza JavaScript l'apertura è quella nativa, immediata.
 - **Più massaggi aperti insieme** (decisione del 2026-12-20): i `<details>` non hanno `name`. Con uno solo aperto alla volta, la chiusura di quello sopra faceva salire la pagina di circa 435px e la riga toccata usciva dallo schermo. Da rivedere solo se si sa tenere ferma la riga anche in Safari.
 - Con "Riduci movimento" nulla si muove (resta il cambio di colore, dove c'è); test in `e2e/button-motion.e2e.ts`.
@@ -331,6 +331,9 @@ pagina: nasconderebbe il contenuto invece di adattarlo. Lo verifica `e2e/overflo
 utili a 320px. Con una settima, o con il testo al 150% a 320px, le aree si stringono in larghezza (mai in
 altezza) invece di sovrapporsi o uscire dallo schermo.
 
+La barra di prenotazione si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
+`data-booking-bar="hide"` (sezione contatti): spostandoli si cambia il punto in cui compare o sparisce.
+
 ### Controllo automatico di accessibilità
 
 `e2e/accessibility.e2e.ts` passa la pagina con axe (`@axe-core/playwright`), regole WCAG 2.1 A e AA, in
@@ -342,9 +345,6 @@ e il contrasto dei colori **mentre si preme**.
 - I difetti accettati stanno in `KNOWN_VIOLATIONS`, elemento per elemento, con origine e data; il test fallisce
   anche quando un'eccezione non serve più. Oggi ce n'è una: il nome gigante in fondo, pura decorazione.
 - axe trova solo una parte dei problemi: VoiceOver, tastiera e zoom si provano a mano (issue #4).
-
-La barra si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
-`data-booking-bar="hide"` (sezione contatti): spostandoli si cambia il punto in cui compare o sparisce.
 
 ### Personalizzare
 

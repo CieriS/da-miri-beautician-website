@@ -113,7 +113,7 @@ export function Header({ content }: { content: NavigationContent }) {
                         onClick={() => setMenuOpen(false)}
                         whileTap={tapPress(0.97, reduceMotion)}
                         transition={hoverSpring}
-                        className="flex min-h-18 items-center justify-between py-3 font-serif text-[2.25rem] leading-none transition-colors duration-500 ease-soft active:text-accent-ink active:duration-75"
+                        className="flex min-h-18 items-center justify-between py-3 font-serif text-[2.25rem] leading-none transition-colors duration-500 ease-soft active:text-accent-ink active:duration-75 motion-reduce:transition-none"
                       >
                         {link.label}
                         <span className="font-sans text-xs text-muted">

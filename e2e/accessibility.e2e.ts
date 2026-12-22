@@ -34,13 +34,26 @@ const FLAT_BACKGROUNDS = `
   .section-tint { background: var(--surface) }
   .section-tint::before { display: none !important }
   .stroke-accent { background-image: none !important }
-  /* Etichetta sulla foto, 95% di surface. Caso peggiore: foto nera in chiaro; in scuro foto bianca,
-   * che --image-filter abbassa all'80% (#ccc). */
-  #top figure { background: color-mix(in srgb, var(--surface) 95%, #000) !important }
-  .dark #top figure { background: color-mix(in srgb, var(--surface) 95%, #ccc) !important }
   /* Il nome decorativo passa dietro alla barra finale invece che sopra. */
   #contatti > p[aria-hidden='true'] { position: relative; z-index: -1 }
 `;
+
+/**
+ * Etichetta semitrasparente sulla foto della hero: al suo posto il colore che si vedrebbe sulla foto
+ * peggiore (nera in chiaro; in scuro bianca, che `--image-filter` abbassa all'80%), partendo dal
+ * fondo vero dell'elemento. Così un'opacità più bassa torna a far fallire il test.
+ */
+async function flattenCaption(page: Page) {
+  await page.locator("#top figure").evaluate((caption) => {
+    const context = document.createElement("canvas").getContext("2d")!;
+    context.fillStyle = document.documentElement.classList.contains("dark") ? "#ccc" : "#000";
+    context.fillRect(0, 0, 1, 1);
+    context.fillStyle = getComputedStyle(caption).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+    (caption as HTMLElement).style.background = `rgb(${red} ${green} ${blue})`;
+  });
+}
 
 /** Aspetta la fine delle dissolvenze: a metà, i colori letti da axe non sono quelli veri. */
 async function settle(page: Page) {
@@ -59,6 +72,7 @@ async function settle(page: Page) {
 async function scan(page: Page, include?: string): Promise<{ found: string[]; known: Set<KnownViolation> }> {
   await settle(page);
   await page.addStyleTag({ content: FLAT_BACKGROUNDS });
+  await flattenCaption(page);
   const builder = new AxeBuilder({ page }).withTags(WCAG);
   if (include) builder.include(include);
   const { violations, passes, incomplete } = await builder.analyze();

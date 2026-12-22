@@ -281,9 +281,19 @@ test.describe("con animazioni", () => {
       test.setTimeout(60_000);
       await page.setViewportSize({ width, height: 812 });
       await page.goto("/");
+      // Anche i "Prenota" dentro i massaggi e le domande chiusi.
+      await page.locator("details").evaluateAll((items) => items.forEach((item) => item.setAttribute("open", "")));
       expect(await withoutFeedback(page, root)).toEqual([]);
     });
   }
+
+  test("ogni elemento toccabile reagisce a un tocco breve: barra di prenotazione", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#massaggi").evaluate((element) => element.scrollIntoView({ behavior: "instant" }));
+    const bar = page.locator(".fixed.bottom-0");
+    await expect(bar.locator("a")).toBeInViewport();
+    expect(await withoutFeedback(page, ".fixed.bottom-0")).toEqual([]);
+  });
 
   test("ogni elemento toccabile reagisce a un tocco breve: menu", async ({ page }) => {
     await page.goto("/");
