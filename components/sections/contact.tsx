@@ -13,12 +13,13 @@ export function Contact({ content }: { content: ContactContent }) {
   const { intro, booking, hours, privacy, quickContact, footer } = content;
 
   /* `overflow-clip` e non `hidden`: con `hidden` il footer diventa il contenitore di scroll su cui
-   * `view()` misura la sottolineatura del titolo, che restava ferma (issue #24). */
+   * `view()` misura la sottolineatura del titolo, che restava ferma (issue #24). `flow-root` tiene
+   * dentro il margine negativo del nome gigante, come faceva `hidden`: senza, il footer si allunga. */
   return (
     <footer
       id="contatti"
       data-booking-bar="hide"
-      className="relative overflow-clip pt-20 sm:pt-28 lg:pt-44"
+      className="relative flow-root overflow-clip pt-20 sm:pt-28 lg:pt-44"
     >
       <Container>
         {/* CTA finale */}

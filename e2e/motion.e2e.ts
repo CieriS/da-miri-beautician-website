@@ -116,6 +116,22 @@ test.describe("con animazioni", () => {
     });
   }
 
+  // issue #24: senza `flow-root`, `overflow-clip` allungava il footer e scopriva il nome intero.
+  for (const width of [375, 1280]) {
+    test(`il nome gigante resta tagliato dal fondo della pagina, a ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const { cut, expected } = await page.locator("#contatti").evaluate((footer) => {
+        const name = footer.querySelector<HTMLElement>(":scope > p[aria-hidden]")!;
+        return {
+          cut: name.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom,
+          expected: parseFloat(getComputedStyle(name).fontSize) * 0.2,
+        };
+      });
+      expect(cut).toBeCloseTo(expected, 0);
+    });
+  }
+
   test("nessuno spostamento del layout durante caricamento e scroll (CLS < 0.02)", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => {
