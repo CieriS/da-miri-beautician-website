@@ -330,6 +330,8 @@ pagina: nasconderebbe il contenuto invece di adattarlo. Lo verifica `e2e/overflo
 **Indicatori delle recensioni** (issue #19): con 6 recensioni i pallini occupano 264px, dentro i 280px
 utili a 320px. Con una settima, o con il testo al 150% a 320px, le aree si stringono in larghezza (mai in
 altezza) invece di sovrapporsi o uscire dallo schermo.
+Decisione del 2026-12-22: i pallini distano 44px (prima 18px) per toccarli bene anche in larghezza. Scartate le
+aree alte 44px ma strette, con i pallini più vicini; da rivedere se le recensioni diventano più di 6.
 
 La barra di prenotazione si aggancia agli attributi `data-booking-bar="after"` (CTA della hero) e
 `data-booking-bar="hide"` (sezione contatti): spostandoli si cambia il punto in cui compare o sparisce.
