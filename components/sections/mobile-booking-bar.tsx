@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 const NUDGE_AFTER_MS = 20_000;
 export function MobileBookingBar({ booking, whatsappHint }: { booking: BookingLink; whatsappHint: string }) {
-  const { summary } = useWaxSelection();
+  const { summary, swapNote } = useWaxSelection();
   const link = summary?.booking ?? booking;
   const [pastHero, setPastHero] = useState(false);
   const [nearContact, setNearContact] = useState(false);
@@ -68,6 +68,7 @@ export function MobileBookingBar({ booking, whatsappHint }: { booking: BookingLi
       )}
     >
       <div className={cn(nudged && "booking-nudge")}>
+        {swapNote ? <p className="mb-2 text-center text-xs leading-snug text-foreground">{swapNote}</p> : null}
         {summary?.packNote ? (
           <p className="mb-2 text-center text-xs leading-snug text-accent-ink">{summary.packNote}</p>
         ) : null}

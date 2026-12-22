@@ -81,6 +81,25 @@ test("#31 da tastiera: Spazio sceglie, il riepilogo è annunciato, Azzera riport
   await expect(page.locator('#cerette [data-service="ceretta"] a')).toBeFocused();
 });
 
+test("#31 gamba intera prende il posto di mezza gamba, con una nota visibile e annunciata", async ({ page }) => {
+  await row(page, "Donna", "Mezza gamba").tap();
+  await row(page, "Donna", "Gamba intera").tap();
+  await expect(row(page, "Donna", "Mezza gamba")).toHaveAttribute("aria-pressed", "false");
+  await expect(bar(page).getByRole("link")).toHaveText(/1 parte · 25\s€/);
+  const note = "Gamba intera al posto di Mezza gamba";
+  await expect(bar(page).getByText(note)).toBeInViewport();
+  await expect(page.locator("#cerette [aria-live='polite']")).toContainText(note);
+
+  // Il pacchetto con la mezza gamba fa il cambio inverso; la nota sparisce al tocco successivo.
+  await row(page, "Pacchetti", /Mezza gamba \+ ascelle/).tap();
+  await expect(row(page, "Donna", "Gamba intera")).toHaveAttribute("aria-pressed", "false");
+  await expect(bar(page)).toContainText("Mezza gamba al posto di Gamba intera");
+  const link = bar(page).getByRole("link");
+  expect(textOf(await link.getAttribute("href"))).toContain('pacchetto "Mezza gamba + ascelle", totale 22 €');
+  await row(page, "Donna", "Braccia").tap();
+  await expect(bar(page)).not.toContainText("al posto di");
+});
+
 test("#31 righe alte almeno 44px", async ({ page }) => {
   const heights = await page.locator("#cerette tbody tr").evaluateAll((rows) => rows.map((el) => el.getBoundingClientRect().height));
   expect(heights.length).toBeGreaterThan(10);

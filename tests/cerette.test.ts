@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isRowSelected, summarizeSelection, toggleRow } from "@/lib/cerette";
+import { describeSwap, isRowSelected, summarizeSelection, toggleRow } from "@/lib/cerette";
 import { BOOKING_SERVICE, buildContent, rawContent, type RawContent } from "@/lib/content";
 
 const env = { year: 2026, whatsappNumber: "393471234567", siteUrl: "https://example.test" };
@@ -228,10 +228,28 @@ describe("#31 bottone e messaggio WhatsApp", () => {
     );
   });
 
-  test("un pacchetto elenca le sue voci e il suo prezzo", () => {
-    expect(messageOf(summary(waxing, "completo")!.booking.href)).toContain(
-      "ceretta donna (ascelle, gamba intera, inguine), totale 40 €",
+  test("un pacchetto elenca le sue voci, il suo nome e il suo prezzo", () => {
+    expect(messageOf(summary(waxing, "completo")!.booking.href)).toBe(
+      'Ciao Miriana! Vorrei prenotare: ceretta donna (ascelle, gamba intera, inguine), pacchetto "Completo", totale 40 €. Quando hai disponibilità?',
     );
+  });
+
+  test("due pacchetti con una voce in comune: il messaggio nomina solo quello applicato", () => {
+    const message = messageOf(summary(waxing, "completo", "estate")!.booking.href);
+    expect(message).toContain('pacchetto "Completo", totale 55 €');
+    expect(message).not.toContain("Estate");
+  });
+
+  test("due pacchetti applicati: il messaggio li nomina entrambi", () => {
+    const content = withPrices((raw) => {
+      packs(raw)[1] = { id: "lui", name: "Lui", price: 35, includes: ["uomo-ascelle", "uomo-gambe"] };
+    });
+    expect(messageOf(summary(content, "lui", "completo")!.booking.href)).toContain('pacchetto "Completo", "Lui", totale 75 €');
+  });
+
+  test("pacchetto non conveniente, quindi non applicato: non si nomina", () => {
+    const dear = withPrices((raw) => { packs(raw)[0]!.price = 60; });
+    expect(messageOf(summary(dear, "completo")!.booking.href)).not.toContain("pacchetto");
   });
 
   test("data-service resta \"ceretta\" e senza selezione il messaggio è quello di sempre", () => {
@@ -239,10 +257,84 @@ describe("#31 bottone e messaggio WhatsApp", () => {
     expect(messageOf(waxing.booking.href)).toBe("Ciao Miriana! Vorrei prenotare: una ceretta. Quando hai disponibilità?");
   });
 
-  test.each(["summary", "button", "message", "saving"] as const)(
+  test.each(["summary", "button", "message", "messageWithPack", "saving", "swap"] as const)(
     "un segnaposto sbagliato in selection.%s ferma la build",
     (key) => {
       expect(() => withPrices((raw) => { raw.services.waxing.selection[key] = "Prova {refuso}"; })).toThrow(/\{refuso\}/);
     },
   );
+});
+
+describe("#31 voce più grande al posto della più piccola", () => {
+  const women = (raw: RawContent) => raw.listino.cerette[0]!.items;
+  const leg = (raw: RawContent) => women(raw).find((item) => item.id === "gamba-intera")!;
+  const content = withPrices((raw) => { leg(raw).replaces = ["mezza-gamba"]; });
+  const swap = (before: string[], id: string) => describeSwap(content, before, toggleRow(content.groups, before, id));
+
+  test("la grande toglie la piccola: non si sommano", () => {
+    expect(tap(content, "mezza-gamba", "gamba-intera")).toEqual(["gamba-intera"]);
+    expect(summary(content, "mezza-gamba", "gamba-intera")!.total.value).toBe(25);
+  });
+
+  test("caso inverso: vale l'ultimo tocco, la piccola toglie la grande", () => {
+    expect(tap(content, "gamba-intera", "mezza-gamba")).toEqual(["mezza-gamba"]);
+  });
+
+  test("togliere la grande non rimette la piccola", () => {
+    expect(tap(content, "mezza-gamba", "gamba-intera", "gamba-intera")).toEqual([]);
+  });
+
+  test("le altre voci restano", () => {
+    expect(tap(content, "ascelle", "mezza-gamba", "gamba-intera")).toEqual(["ascelle", "gamba-intera"]);
+  });
+
+  test("la grande scioglie il pacchetto con la piccola: ascelle torna a prezzo singolo", () => {
+    const selected = tap(content, "estate", "gamba-intera");
+    expect(isRowSelected(content.groups, selected, "estate")).toBe(false);
+    const after = summarizeSelection(content, selected)!;
+    expect(after.total.value).toBe(35);
+    expect(messageOf(after.booking.href)).not.toContain("pacchetto");
+  });
+
+  test("scegliere un pacchetto toglie la voce alternativa e scioglie l'altro pacchetto", () => {
+    const selected = tap(content, "completo", "estate");
+    expect([...selected].sort()).toEqual(["ascelle", "inguine", "mezza-gamba"]);
+    expect(isRowSelected(content.groups, selected, "completo")).toBe(false);
+    expect(summarizeSelection(content, selected)!.total.value).toBe(34);
+    expect([...tap(content, "estate", "completo")].sort()).toEqual(["ascelle", "gamba-intera", "inguine"]);
+  });
+
+  test("il cambio si spiega nei due versi, anche dal pacchetto; senza cambio nessuna nota", () => {
+    expect(swap(["mezza-gamba"], "gamba-intera")).toBe("Gamba intera al posto di Mezza gamba");
+    expect(swap(["gamba-intera"], "mezza-gamba")).toBe("Mezza gamba al posto di Gamba intera");
+    expect(swap(["gamba-intera"], "estate")).toBe("Mezza gamba al posto di Gamba intera");
+    expect(swap(["ascelle"], "gamba-intera")).toBeNull();
+    expect(swap(["gamba-intera"], "gamba-intera")).toBeNull();
+  });
+
+  test("senza il campo le due voci si sommano come prima", () => {
+    expect(summary(waxing, "mezza-gamba", "gamba-intera")!.total.value).toBe(40);
+  });
+
+  test.each([
+    ["inesistente", "gomito", /"Gamba intera".*"gomito".*listino/],
+    ["se stessa", "gamba-intera", /"Gamba intera".*"gamba-intera"/],
+    ["un pacchetto", "estate", /"Gamba intera".*"estate".*pacchetto/],
+  ])("replaces con %s: la build si ferma", (_, id, message) => {
+    expect(() => withPrices((raw) => { leg(raw).replaces = [id]; })).toThrow(message);
+  });
+
+  test("replaces su un pacchetto, o pacchetto con due voci alternative: la build si ferma", () => {
+    expect(() => withPrices((raw) => { packs(raw)[0]!.replaces = ["mezza-gamba"]; })).toThrow(/"Completo".*replaces/);
+    expect(() => withPrices((raw) => {
+      leg(raw).replaces = ["mezza-gamba"];
+      packs(raw)[1]!.includes = ["mezza-gamba", "gamba-intera"];
+    })).toThrow(/"Estate".*"gamba-intera".*"mezza-gamba"/);
+  });
+
+  test("listino vero: gamba intera e inguine totale", () => {
+    const real = buildContent(rawContent, env).waxing;
+    expect(tap(real, "mezza-gamba", "gamba-intera")).toEqual(["gamba-intera"]);
+    expect(tap(real, "inguine", "inguine-totale")).toEqual(["inguine-totale"]);
+  });
 });

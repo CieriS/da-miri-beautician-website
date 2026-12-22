@@ -562,6 +562,10 @@ I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Mirian
   ```
   "Risparmi 3 €" si calcola da lì, mai a mano, e compare solo se è positivo e il prezzo del pacchetto è fisso.
   Un `id` che non esiste ferma la build. Cambiando un `id` va aggiornato anche in `includes`.
+- **Voce più grande che ne comprende una più piccola**: `"replaces": ["mezza-gamba"]` su "Gamba intera" (e
+  `"replaces": ["inguine"]` su "Inguine totale"). Le due voci non si scelgono insieme e non si sommano. Se Miriana
+  dice che si pagano entrambe, basta togliere il campo. **Da confermare con lei prima del rilascio** (issue #2).
+  Un `id` che non esiste, o un pacchetto che contiene entrambe le voci, ferma la build.
 - **Durata delle cerette** (facoltativa): `"duration": "…"` su una voce o su un gruppo intero. Oggi è vuota:
   va compilata solo con i tempi indicati da Miriana.
 - Per aggiungere un massaggio basta una voce in `massaggi`: card, link WhatsApp precompilato,
@@ -578,10 +582,13 @@ I prezzi attuali sono **segnaposto**: vanno sostituiti con quelli veri di Mirian
 | Togliere un pacchetto | Toglie le sue voci, tranne quelle di un altro pacchetto ancora completo |
 | Pacchetto più caro delle sue voci | Si applica la somma delle voci, che costa meno |
 | Stesso nome per donna e uomo ("Ascelle") | Due voci distinte; il messaggio le elenca sotto "donna" e "uomo" |
+| Voci alternative (`replaces`): "Gamba intera" dopo "Mezza gamba", o il contrario | Vale l'ultimo tocco: l'altra si deseleziona e una nota lo dice ("Gamba intera al posto di Mezza gamba"), nella barra e agli screen reader |
+| Voce alternativa a una di un pacchetto scelto | Il pacchetto si scioglie: le altre sue voci restano, a prezzo singolo |
+| Pacchetto con una voce alternativa a una già scelta | La voce già scelta lascia il posto a quella del pacchetto |
 | Nessuna voce scelta | Bottone, barra e messaggio di sempre |
 
-"Mezza gamba" e "Gamba intera" (o "Inguine" e "Inguine totale") si possono scegliere insieme e si sommano:
-il listino non dice che una comprende l'altra.
+Se si applica un pacchetto, il messaggio WhatsApp ne dice il nome (`messageWithPack`): *"ceretta uomo (spalle, schiena),
+pacchetto "Uomo: schiena + spalle", totale 28 €"*. Nomina solo i pacchetti davvero applicati al totale.
 
 ### 8.3 Altre regole per i campi
 
@@ -603,7 +610,9 @@ il listino non dice che una comprende l'altra.
 | `{year}` | anno corrente (alla build) | come sopra |
 | `{service}` | nome del trattamento | `site.whatsapp.messages.service`, `services.labels.bookService` |
 | `{count}`, `{total}` | parti scelte ("3 parti") e totale ("40 €", "da 70 €") | `services.waxing.selection.summary`, `.button` |
-| `{items}`, `{total}` | elenco delle parti scelte e totale | `services.waxing.selection.message` |
+| `{items}`, `{total}` | elenco delle parti scelte e totale | `services.waxing.selection.message`, `.messageWithPack` |
+| `{packs}` | nomi dei pacchetti applicati | `services.waxing.selection.messageWithPack` |
+| `{added}`, `{removed}` | voce scelta e voce sostituita | `services.waxing.selection.swap` |
 | `{saving}` | risparmio del pacchetto | `services.waxing.selection.saving` |
 | `{rating}` | valutazione | `testimonials.ratingLabel` |
 
@@ -618,7 +627,7 @@ commerciale scorretta (direttiva Omnibus, Codice del Consumo). Svuotando `items`
 
 ### 8.6 Da confermare con Miriana
 
-Listino e prezzi, orari, P.IVA. Tutti in `data/`. Disdetta: "avvisami almeno 24 ore prima" (deciso).
+Listino e prezzi, orari, P.IVA, voci che ne comprendono altre (`replaces`, §8.2). Tutti in `data/`. Disdetta: "avvisami almeno 24 ore prima" (deciso).
 Pagamenti: per scelta **nessuna informazione** sul sito (ci si organizza su WhatsApp); un test lo verifica.
 
 ---

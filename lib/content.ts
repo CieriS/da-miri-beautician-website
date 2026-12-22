@@ -22,7 +22,7 @@ import servicesJson from "@/data/services.json";
 import siteJson from "@/data/site.json";
 import stepsJson from "@/data/steps.json";
 import testimonialsJson from "@/data/testimonials.json";
-import { resolveSaving, summarizeSelection } from "@/lib/cerette";
+import { assertReplaces, resolveSaving, summarizeSelection } from "@/lib/cerette";
 import { resolveAvailability, todayInRome } from "@/lib/disponibilita";
 import { interpolate, resolvePrice, startingPrice } from "@/lib/format";
 import { resolveIcon } from "@/lib/icons";
@@ -202,14 +202,16 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
       ...group,
       anchor: `cerette-${group.id}`,
       highlight: highlight ?? false,
-      items: items.map(({ price, priceFrom, includes, ...item }) => ({
+      items: items.map(({ price, priceFrom, includes, replaces, ...item }) => ({
         ...item,
         price: resolvePrice({ price, priceFrom }, item.name),
         isPack: includes !== undefined,
         includes: includes ?? [],
+        replaces: replaces ?? [],
       })),
     }));
   const waxItems = waxGroups.flatMap((group) => group.items);
+  waxItems.forEach((item) => assertReplaces(item, waxItems));
   const { selection } = raw.services.waxing;
   const waxing: WaxingContent = {
     intro: raw.services.waxing.intro,
@@ -227,6 +229,9 @@ export function buildContent(raw: RawContent, env: ContentEnv) {
   };
   // I testi della selezione si compongono nel browser: provarli qui ferma la build se c'è un refuso.
   interpolate(selection.saving, { saving: "" });
+  interpolate(selection.swap, { added: "", removed: "" });
+  interpolate(selection.message, { items: "", total: "" });
+  interpolate(selection.messageWithPack, { items: "", packs: "", total: "" });
   summarizeSelection(waxing, waxItems.map((item) => item.id));
 
   const { bookingLabel, priceHooks, ...heroData } = raw.hero;

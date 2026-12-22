@@ -143,6 +143,8 @@ export interface WaxItemData extends PriceData {
   duration?: string;
   /** Solo pacchetti: `id` delle voci singole contenute (almeno due). Da qui si calcola il risparmio. */
   includes?: string[];
+  /** Solo voci singole: `id` delle voci più piccole che questa comprende. Non si scelgono insieme. */
+  replaces?: string[];
 }
 
 export interface WaxGroupData {
@@ -166,6 +168,10 @@ export interface WaxSelectionLabels {
   button: string;
   /** Inserito in `messages.service` al posto di {service}. Supporta {items} e {total}. */
   message: string;
+  /** Al posto di `message` quando si applica un pacchetto. Supporta anche {packs}. */
+  messageWithPack: string;
+  /** Nota quando una voce ne sostituisce un'altra. Supporta {added} e {removed}. */
+  swap: string;
   pack: string;
   /** Supporta {saving}. */
   saving: string;
@@ -355,11 +361,13 @@ export interface WaxSaving {
   label: string;
 }
 
-export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom" | "includes"> {
+export interface WaxItem extends Omit<WaxItemData, "price" | "priceFrom" | "includes" | "replaces"> {
   price: Price;
   isPack: boolean;
   /** Vuoto per le voci singole. */
   includes: string[];
+  /** Vuoto se la voce non ne comprende altre. */
+  replaces: string[];
   /** `null` se non è un pacchetto o se non fa risparmiare. */
   saving: WaxSaving | null;
 }

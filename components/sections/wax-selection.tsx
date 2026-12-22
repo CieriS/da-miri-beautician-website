@@ -4,13 +4,15 @@ import { MessageCircle, RotateCcw } from "lucide-react";
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { BookingButton } from "@/components/sections/booking-button";
-import { isRowSelected, summarizeSelection, toggleRow, type WaxSummary } from "@/lib/cerette";
+import { describeSwap, isRowSelected, summarizeSelection, toggleRow, type WaxSummary } from "@/lib/cerette";
 import type { WaxingContent } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 interface WaxSelection {
   /** `null` se non è stato scelto nulla. */
   summary: WaxSummary | null;
+  /** Nota se l'ultimo tocco ha sostituito una voce con un'altra, fino al tocco successivo. */
+  swapNote: string | null;
   isSelected: (id: string) => boolean;
   toggle: (id: string) => void;
   clear: () => void;
@@ -23,15 +25,20 @@ const WaxSelectionContext = createContext<WaxSelection | null>(null);
  * il totale). Le regole stanno in lib/cerette.ts.
  */
 export function WaxSelectionProvider({ content, children }: { content: WaxingContent; children: ReactNode }) {
-  const [selected, setSelected] = useState<string[]>([]);
+  const [state, setState] = useState<{ ids: string[]; swapNote: string | null }>({ ids: [], swapNote: null });
   const value = useMemo<WaxSelection>(
     () => ({
-      summary: summarizeSelection(content, selected),
-      isSelected: (id) => isRowSelected(content.groups, selected, id),
-      toggle: (id) => setSelected((current) => toggleRow(content.groups, current, id)),
-      clear: () => setSelected([]),
+      summary: summarizeSelection(content, state.ids),
+      swapNote: state.swapNote,
+      isSelected: (id) => isRowSelected(content.groups, state.ids, id),
+      toggle: (id) =>
+        setState((current) => {
+          const ids = toggleRow(content.groups, current.ids, id);
+          return { ids, swapNote: describeSwap(content, current.ids, ids) };
+        }),
+      clear: () => setState({ ids: [], swapNote: null }),
     }),
-    [content, selected],
+    [content, state],
   );
   return <WaxSelectionContext value={value}>{children}</WaxSelectionContext>;
 }
@@ -47,7 +54,7 @@ export function useWaxSelection(): WaxSelection {
  * con il totale. Su smartphone quel bottone è nella barra fissa, quindi qui si nasconde.
  */
 export function WaxBooking({ content }: { content: WaxingContent }) {
-  const { summary, clear } = useWaxSelection();
+  const { summary, swapNote, clear } = useWaxSelection();
   const root = useRef<HTMLDivElement>(null);
   const link = summary?.booking ?? content.booking;
 
@@ -66,6 +73,7 @@ export function WaxBooking({ content }: { content: WaxingContent }) {
             <>
               <p className="font-serif text-2xl leading-tight tabular-nums">{summary.text}</p>
               {summary.packNote ? <p className="mt-1 text-sm text-accent-ink">{summary.packNote}</p> : null}
+              {swapNote ? <p className="mt-1 text-sm text-muted">{swapNote}</p> : null}
             </>
           ) : null}
         </div>

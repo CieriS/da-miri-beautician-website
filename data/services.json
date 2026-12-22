@@ -40,6 +40,8 @@
       "summary": "{count} · {total}",
       "button": "Prenota {count} · {total}",
       "message": "ceretta {items}, totale {total}",
+      "messageWithPack": "ceretta {items}, pacchetto {packs}, totale {total}",
+      "swap": "{added} al posto di {removed}",
       "pack": "Prezzo pacchetto",
       "saving": "Risparmi {saving}",
       "clear": "Azzera la scelta"

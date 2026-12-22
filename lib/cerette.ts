@@ -13,6 +13,23 @@ import { createWhatsAppLink } from "@/lib/whatsapp";
 
 type PricedItem = Omit<WaxItem, "saving">;
 
+/** Due voci alternative: una comprende l'altra (`replaces` in listino.json), quindi non si sommano. */
+const areAlternatives = (a: PricedItem, b: PricedItem): boolean => a.replaces.includes(b.id) || b.replaces.includes(a.id);
+
+/** Un `replaces` che non indica un'altra voce singola del listino interrompe la build. */
+export function assertReplaces(item: PricedItem, items: PricedItem[]): void {
+  const fail = (reason: string) => {
+    throw new Error(`[data] listino.json: "${item.name}" ${reason}`);
+  };
+  if (item.isPack && item.replaces.length > 0) fail('è un pacchetto: "replaces" vale solo per le voci singole.');
+  for (const id of item.replaces) {
+    if (id === item.id) fail(`ha se stessa ("${id}") in "replaces".`);
+    const other = items.find((entry) => entry.id === id);
+    if (!other) fail(`ha "${id}" in "replaces", ma non esiste nel listino delle cerette.`);
+    if (other?.isPack) fail(`ha "${id}" in "replaces", ma è un pacchetto: indica una voce singola.`);
+  }
+}
+
 /**
  * Risparmio di un pacchetto rispetto alle voci singole. `null` se non c'è, se la voce non è un
  * pacchetto o se il suo prezzo è variabile (non si promette un risparmio non garantito).
@@ -32,6 +49,11 @@ export function resolveSaving(pack: PricedItem, items: PricedItem[], template: s
     if (part.isPack) fail(`contiene "${id}", che è un altro pacchetto: elenca le singole voci.`);
     return part;
   });
+
+  for (const part of parts) {
+    const other = parts.find((entry) => part.replaces.includes(entry.id));
+    if (other) fail(`contiene "${part.id}" insieme a "${other.id}", che ne fa già parte: togline una.`);
+  }
 
   const value = parts.reduce((sum, part) => sum + part.price.value, 0) - pack.price.value;
   if (value <= 0 || pack.price.isFrom) return null;
@@ -54,6 +76,7 @@ export function isRowSelected(groups: WaxGroup[], selected: readonly string[], i
 /**
  * Tocco su una riga. Togliere un pacchetto toglie le sue voci, tranne quelle che servono a un
  * altro pacchetto ancora completo; se così non cambierebbe nulla, le toglie tutte.
+ * Sceglierne una toglie le sue alternative (es. mezza gamba e gamba intera): vale l'ultimo tocco.
  */
 export function toggleRow(groups: WaxGroup[], selected: readonly string[], id: string): string[] {
   const items = allItems(groups);
@@ -61,7 +84,11 @@ export function toggleRow(groups: WaxGroup[], selected: readonly string[], id: s
   if (!item) return [...selected];
 
   const parts = partsOf(item);
-  if (!containsAll(selected, parts)) return [...new Set([...selected, ...parts])];
+  if (!containsAll(selected, parts)) {
+    const added = items.filter((entry) => parts.includes(entry.id));
+    const kept = items.filter((entry) => selected.includes(entry.id) && !added.some((part) => areAlternatives(part, entry)));
+    return [...new Set([...kept.map((entry) => entry.id), ...parts])];
+  }
   if (!item.isPack) return selected.filter((entry) => entry !== id);
 
   const neededElsewhere = items
@@ -70,6 +97,19 @@ export function toggleRow(groups: WaxGroup[], selected: readonly string[], id: s
   const removable = parts.filter((part) => !neededElsewhere.includes(part));
   const removed = removable.length > 0 ? removable : parts;
   return selected.filter((entry) => !removed.includes(entry));
+}
+
+/** Spiega l'ultimo tocco se ha sostituito delle voci ("Gamba intera al posto di Mezza gamba"), altrimenti `null`. */
+export function describeSwap(waxing: WaxingContent, before: readonly string[], after: readonly string[]): string | null {
+  const items = allItems(waxing.groups);
+  const added = items.filter((item) => after.includes(item.id) && !before.includes(item.id));
+  const removed = items.filter((item) => before.includes(item.id) && !after.includes(item.id));
+  const notes = added.flatMap((item) => {
+    const replaced = removed.filter((entry) => areAlternatives(item, entry)).map((entry) => entry.name);
+    if (replaced.length === 0) return [];
+    return interpolate(waxing.selection.labels.swap, { added: item.name, removed: replaced.join(", ") });
+  });
+  return notes.length > 0 ? notes.join(" · ") : null;
 }
 
 interface Quote {
@@ -133,7 +173,11 @@ export function summarizeSelection(waxing: WaxingContent, selected: readonly str
     .filter(({ names }) => names.length > 0)
     .map(({ title, names }) => `${title} (${names.join(", ")})`.toLowerCase())
     .join(" + ");
-  const service = interpolate(texts.message, { items: list, total: totalText });
+  // Solo i pacchetti applicati al totale, non tutti quelli che risultano completi.
+  const packs = quote.packs.map((pack) => `"${pack.name}"`).join(", ");
+  const service = packs
+    ? interpolate(texts.messageWithPack, { items: list, packs, total: totalText })
+    : interpolate(texts.message, { items: list, total: totalText });
 
   return {
     count: zones.length,
