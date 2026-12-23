@@ -12,11 +12,14 @@ import type { ContactContent } from "@/lib/types";
 export function Contact({ content }: { content: ContactContent }) {
   const { intro, booking, hours, privacy, quickContact, footer } = content;
 
+  /* `overflow-clip` e non `hidden`: con `hidden` il footer diventa il contenitore di scroll su cui
+   * `view()` misura la sottolineatura del titolo, che restava ferma (issue #24). `flow-root` tiene
+   * dentro il margine negativo del nome gigante, come faceva `hidden`: senza, il footer si allunga. */
   return (
     <footer
       id="contatti"
       data-booking-bar="hide"
-      className="relative overflow-hidden pt-20 sm:pt-28 lg:pt-44"
+      className="relative flow-root overflow-clip pt-20 sm:pt-28 lg:pt-44"
     >
       <Container>
         {/* CTA finale */}
@@ -95,14 +98,14 @@ export function Contact({ content }: { content: ContactContent }) {
                 href={footer.instagram.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center px-3 transition-colors hover:text-foreground"
+                className="press-text press-underline inline-flex min-h-11 items-center px-3 hover:text-foreground"
               >
                 {footer.instagram.label}
               </a>
             ) : null}
             <a
               href="#top"
-              className="group inline-flex min-h-11 items-center gap-2 px-3 transition-colors hover:text-foreground"
+              className="press-text press-underline group inline-flex min-h-11 items-center gap-2 px-3 hover:text-foreground"
             >
               {footer.backToTop}
               <ArrowUp

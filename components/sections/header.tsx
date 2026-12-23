@@ -1,19 +1,20 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BookingButton } from "@/components/sections/booking-button";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { EASE_SOFT } from "@/lib/motion";
+import { EASE_SOFT, hoverSpring, tapPress } from "@/lib/motion";
 import type { NavigationContent } from "@/lib/types";
 import { cn, cssVars } from "@/lib/utils";
 
 export function Header({ content }: { content: NavigationContent }) {
   const { links, labels, logo, booking, mobileBooking } = content;
   const { scrollY } = useScroll();
+  const reduceMotion = useReducedMotion();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -54,7 +55,7 @@ export function Header({ content }: { content: NavigationContent }) {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="relative text-[13px] tracking-[0.02em] text-muted transition-colors duration-300 after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 after:ease-soft hover:text-foreground hover:after:scale-x-100"
+                  className="press-text relative text-[13px] tracking-[0.02em] text-muted after:absolute after:-bottom-1 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 after:ease-soft hover:text-foreground hover:after:scale-x-100 active:after:scale-x-100 active:after:duration-75 motion-reduce:after:transition-none"
                 >
                   {link.label}
                 </a>
@@ -105,16 +106,20 @@ export function Header({ content }: { content: NavigationContent }) {
                       className="menu-rise border-b border-border"
                       style={cssVars({ "--i": index })}
                     >
-                      <a
+                      {/* `whileTap` e non `.press`: qui Chromium perde `:active` appena parte la scala
+                       * CSS, e un tocco breve non si vedeva affatto (issue #21). */}
+                      <motion.a
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
-                        className="flex min-h-18 items-center justify-between py-3 font-serif text-[2.25rem] leading-none transition-colors active:text-accent-ink"
+                        whileTap={tapPress(0.97, reduceMotion)}
+                        transition={hoverSpring}
+                        className="flex min-h-18 items-center justify-between py-3 font-serif text-[2.25rem] leading-none transition-colors duration-500 ease-soft active:text-accent-ink active:duration-75 motion-reduce:transition-none"
                       >
                         {link.label}
                         <span className="font-sans text-xs text-muted">
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                      </a>
+                      </motion.a>
                     </li>
                   ))}
                 </ul>

@@ -70,7 +70,9 @@ export function CarouselTrack({ children, label, slideLabels, className }: Carou
         {children}
       </ul>
 
-      <div className="mt-5 flex justify-center md:hidden">
+      {/* Area di tocco 44×44px (6 pallini = 264px, nei 280px utili a 320px). In px: non cresce col testo
+       * ingrandito, dove la riga si stringe quanto serve invece di uscire dallo schermo. */}
+      <div className="mt-3.5 flex justify-center md:hidden">
         {slideLabels.map((slideLabel, index) => (
           <button
             key={slideLabel}
@@ -78,7 +80,7 @@ export function CarouselTrack({ children, label, slideLabels, className }: Carou
             onClick={() => goTo(index)}
             aria-label={slideLabel}
             aria-current={index === active ? "true" : undefined}
-            className="press flex h-8 items-center px-1.5"
+            className="press flex h-[44px] w-[44px] items-center justify-center"
           >
             <span
               className={cn(

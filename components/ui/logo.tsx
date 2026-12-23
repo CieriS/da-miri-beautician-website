@@ -5,18 +5,22 @@ interface LogoProps extends LogoContent {
   className?: string;
 }
 
-/** Logo testuale con un tratto disegnato sotto la parte in corsivo (animato in CSS: `.logo-swash`). */
+/**
+ * Logo testuale con un tratto disegnato sotto la parte in corsivo (animato in CSS: `.logo-swash`).
+ * Lo spazio fra le due parole non si vede (è un flex) ma serve al controllo vocale: senza, il testo è
+ * "DaMiri" e l'etichetta "Da Miri" non lo contiene (WCAG 2.5.3).
+ */
 export function Logo({ text, accent, label, className }: LogoProps) {
   return (
     <a
       href="#top"
       aria-label={label}
       className={cn(
-        "logo-link inline-flex min-h-11 items-center gap-[0.22em] font-serif text-[1.6rem] leading-none tracking-tight lg:text-[1.65rem]",
+        "press-text logo-link inline-flex min-h-11 items-center gap-[0.22em] font-serif text-[1.6rem] leading-none tracking-tight lg:text-[1.65rem]",
         className,
       )}
     >
-      <span>{text}</span>
+      <span>{text}</span>{" "}
       <span className="relative italic">
         {accent}
         <svg
